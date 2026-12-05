@@ -248,6 +248,12 @@ textarea.src{width:100%;min-height:52vh;border:1px solid var(--line);border-radi
 .adm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .adm-form input,.adm-form select{border:1px solid var(--line);border-radius:4px;padding:7px 9px;background:var(--surface);min-width:0}
 .adm-badge{display:inline-block;font-size:11.5px;padding:1px 6px;border-radius:10px;background:var(--gold-soft);color:var(--note);font-weight:700}
+.swatches{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.sw{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;flex:none;transition:transform .12s}
+.sw:hover{transform:scale(1.15)}
+.sw.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--surface) inset}
+.color-pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.color-hex{width:84px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;padding:4px 6px!important}
 
 </style>
 </head>
@@ -994,6 +1000,10 @@ document.addEventListener("click", ev => {
 $("#searchForm").addEventListener("submit", ev => { ev.preventDefault(); const q = $("#q").value; const s = slugFor(q.trim()); if (s) location.hash = s; else showSearch(q); });
 
 /* ---------- Admin Invite UI ---------- */
+const PRESET_COLORS = ["#1c2740","#d6a224","#e03131","#1971c2","#2b8a3e","#7048e8","#e64980","#e8590c","#0ca678","#495057"];
+function swatchBar(cur, attr){
+  return `<div class="swatches">${PRESET_COLORS.map(c => `<button type="button" class="sw${(cur||"").toLowerCase()===c ? " on" : ""}" style="background:${c}" ${attr}="${c}" title="${c}" aria-label="색상 ${c}"></button>`).join("")}</div>`;
+}
 async function showAdmin(){
   if (!isOwner){
     view.innerHTML = `<div class="article"><div class="a-head"><h1>멤버 관리</h1></div><p class="empty">방장(관리자)만 접근할 수 있는 화면이에요. <a href="#main">대문으로</a></p></div>`;
@@ -1001,34 +1011,59 @@ async function showAdmin(){
   }
   view.innerHTML = `<div class="article">
     <div class="a-head"><h1>멤버 관리 (초대)</h1><div class="tools"><a href="#main">대문으로</a></div></div>
-    <p class="meta">여기에 등록된 구글 이메일만 위키에 로그인해서 열람·수정할 수 있어요. 미초대 계정은 서버(RLS)에서 자동 차단됩니다.</p>
+    <p class="meta">여기에 등록된 구글 이메일만 위키에 로그인해서 열람·수정할 수 있어요. 색깔은 아래 팔레트를 클릭해서 바로 바꿀 수 있어요.</p>
     <form class="adm-form" id="admForm">
       <input type="email" id="admEmail" placeholder="구글 이메일 (예: friend@gmail.com)" required>
       <input type="text" id="admName" placeholder="표시 이름 (예: 김성태)" required>
-      <input type="color" id="admColor" value="#1c2740" title="편집자 색상" style="height:36px;padding:2px">
       <select id="admRole"><option value="editor">편집자 (editor)</option><option value="owner">방장 (owner)</option></select>
       <select id="admLegacy"><option value="">기존 클로드 기록 연결 (선택)</option>${Object.entries(accounts).map(([uid, a]) => `<option value="${esc(uid)}">${esc(a.name)} (${esc(uid.slice(0,10))}…)</option>`).join("")}</select>
-      <button class="btn primary" type="submit">초대 추가</button>
+      <div class="color-pick" style="grid-column:1/-1">
+        <span class="meta" style="margin:0">색상:</span>
+        ${swatchBar("#1c2740", "data-form-color")}
+        <input type="text" id="admColorHex" class="color-hex" value="#1c2740" maxlength="7" aria-label="색상 코드">
+        <input type="color" id="admColor" value="#1c2740" title="직접 고르기" style="width:32px;height:28px;padding:1px;border:1px solid var(--line);border-radius:4px;cursor:pointer">
+        <button class="btn primary" type="submit" style="margin-left:auto">초대 추가</button>
+      </div>
     </form>
     <div id="admMsg"></div>
     <div class="tbl" style="margin-top:14px">
       <table>
-        <tr><th>이름</th><th>구글 이메일</th><th>권한</th><th>기존 ID 연결</th><th>관리</th></tr>
+        <tr><th>이름</th><th>색상 변경 (클릭 즉시 저장)</th><th>구글 이메일</th><th>권한</th><th>관리</th></tr>
         ${allowedList.map(u => `<tr>
-          <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(u.color||"#1c2740")};margin-right:6px"></span><b>${esc(u.name)}</b></td>
+          <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(u.color||"#1c2740")};margin-right:6px"></span><b>${esc(u.name)}</b></td>
+          <td>${swatchBar(u.color || "#1c2740", `data-user-email="${esc(u.email)}" data-user-color`)}</td>
           <td>${esc(u.email)}</td>
           <td><span class="adm-badge">${u.role === "owner" ? "방장" : "편집자"}</span></td>
-          <td><small class="c-gray">${esc(u.legacy_uid || "-")}</small></td>
           <td>${u.email.toLowerCase() === myEmail.toLowerCase() ? `<span class="meta">본인</span>` : `<button class="btn" type="button" data-del-user="${esc(u.email)}">초대 취소</button>`}</td>
         </tr>`).join("")}
       </table>
     </div>
   </div>`;
+  const setFormColor = c => {
+    if (!/^#[0-9a-fA-F]{6}$/.test(c)) return;
+    $("#admColor").value = c; $("#admColorHex").value = c;
+    view.querySelectorAll("[data-form-color]").forEach(b => b.classList.toggle("on", b.dataset.formColor.toLowerCase() === c.toLowerCase()));
+  };
+  view.querySelectorAll("[data-form-color]").forEach(b => { b.onclick = () => setFormColor(b.dataset.formColor); });
+  $("#admColor").oninput = ev => setFormColor(ev.target.value);
+  $("#admColorHex").oninput = ev => setFormColor(ev.target.value.trim());
+  view.querySelectorAll("[data-user-color]").forEach(b => {
+    b.onclick = async () => {
+      const em = b.dataset.userEmail, c = b.dataset.userColor;
+      const {error} = await sb.from("allowed_users").update({color: c}).eq("email", em);
+      if (error){ $("#admMsg").innerHTML = `<div class="conflict">색상 변경 실패: ${esc(error.message)}</div>`; return; }
+      await reloadAllowed();
+      if (em.toLowerCase() === myEmail.toLowerCase()){ myProfile.color = c; showApp(); }
+      showAdmin();
+      setStatus(`색상을 ${c}로 변경했어요.`);
+    };
+  });
   $("#admForm").onsubmit = async ev => {
     ev.preventDefault();
     const email = $("#admEmail").value.trim().toLowerCase();
     const name = $("#admName").value.trim();
-    const color = $("#admColor").value || "#1c2740";
+    const hex = $("#admColorHex").value.trim();
+    const color = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : ($("#admColor").value || "#1c2740");
     const role = $("#admRole").value;
     const legacy_uid = $("#admLegacy").value || null;
     const msg = $("#admMsg");
@@ -1036,8 +1071,9 @@ async function showAdmin(){
     const {error} = await sb.from("allowed_users").upsert({email, name, color, role, legacy_uid});
     if (error){ msg.innerHTML = `<div class="conflict">저장 실패: ${esc(error.message)}</div>`; return; }
     await reloadAllowed();
+    if (email === myEmail.toLowerCase()){ myProfile.color = color; showApp(); }
     showAdmin();
-    setStatus(`${name} (${email}) 님을 초대 명단에 추가했어요.`);
+    setStatus(`${name} (${email}) 님을 초대 명단에 저장했어요.`);
   };
   view.querySelectorAll("[data-del-user]").forEach(btn => {
     btn.onclick = async () => {
@@ -1188,14 +1224,28 @@ function showGate(opts){
   $("#gateLogoutBtn").hidden = !opts.showLogout;
 }
 
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("cj-theme", t); } catch {}
+  const tb = $("#themeBtn");
+  if (tb) tb.textContent = t === "dark" ? "☀️" : "🌙";
+}
+{ try { const saved = localStorage.getItem("cj-theme"); if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved); } catch {} }
+
 function showApp(){
   $("#authGate").hidden = true;
   $("#appShell").hidden = false;
   const ctl = $("#userCtl");
   if (ctl){
+    const curDark = document.documentElement.getAttribute("data-theme") === "dark" || (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
     ctl.innerHTML = `<span class="user-pill"><span class="dot" style="background:${esc(myProfile?.color || "#d6a224")}"></span>${esc(myName)}</span>`
+      + `<button class="user-btn" type="button" id="themeBtn" title="다크/라이트 모드 전환">${curDark ? "☀️" : "🌙"}</button>`
       + (isOwner ? `<a class="user-btn" href="#admin">멤버 관리</a>` : "")
       + `<button class="user-btn" type="button" id="logoutBtn">로그아웃</button>`;
+    $("#themeBtn").onclick = () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark" || (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+      applyTheme(isDark ? "light" : "dark");
+    };
     $("#logoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
   }
 }
