@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>총집합 위키</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ============================================================
+// [필수 설정] Supabase 프로젝트 생성 후 아래 두 값만 채워 넣으세요!
+// ============================================================
+window.WIKI_CONFIG = {
+  SUPABASE_URL: "https://nakhyxtnancxxofepsos.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ha2h5eHRuYW5jeHhvZmVwc29zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MzMxMDgsImV4cCI6MjExMjAwOTEwOH0.mPu8Mswr8elaYYMMHySqwpOkmifW5bVl223QeQojgPc",
+  MEDIA_BUCKET: "wiki-media"
+};
+</script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+
+/* Layout: law-book navy masthead + gold rule, single reading column with an infobox floated right on wide screens */
+:root{
+  --ink:#1c2740; --ink-2:#2b3a5c; --gold:#d6a224; --gold-soft:#f6ecd0;
+  --bg:#f3f4f7; --surface:#ffffff; --fg:#1d2230; --muted:#5d6577; --line:#d9dde6;
+  --link:#1d4fb8; --link-miss:#c0392b; --note:#7a5a00;
+  --f-logo:"Black Han Sans","IBM Plex Sans KR",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ink:#121a2c; --ink-2:#1e2a45; --gold:#e2b23c; --gold-soft:#3a3220;
+  --bg:#10131a; --surface:#181c26; --fg:#e4e7ee; --muted:#9aa2b3; --line:#2c3342;
+  --link:#7fa8ff; --link-miss:#ff7b6b; --note:#e8c76a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#121a2c; --ink-2:#1e2a45; --gold:#e2b23c; --gold-soft:#3a3220;
+  --bg:#10131a; --surface:#181c26; --fg:#e4e7ee; --muted:#9aa2b3; --line:#2c3342;
+  --link:#7fa8ff; --link-miss:#ff7b6b; --note:#e8c76a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+a.miss{color:var(--link-miss)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);border-bottom:3px solid var(--gold)}
+.top-in{max-width:1040px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.backbtn{border:1px solid #4a5a80;background:var(--ink-2);color:#fff;border-radius:4px;padding:5px 10px;font-size:14px;cursor:pointer;white-space:nowrap}
+.backbtn:hover{border-color:var(--gold)}
+.logo{font-family:var(--f-logo);font-size:24px;color:#fff;letter-spacing:.5px;white-space:nowrap}
+.logo span{color:var(--gold)}
+.logo:hover{text-decoration:none}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{color:#d6dcea;font-size:13.5px;padding:4px 8px;border-radius:4px}
+.nav a:hover{background:var(--ink-2);text-decoration:none;color:#fff}
+.search{margin-left:auto;display:flex;min-width:0;flex:1 1 200px;max-width:300px}
+.search input{flex:1;min-width:0;border:0;border-radius:4px 0 0 4px;padding:6px 10px;background:#fff;color:#1d2230}
+.search button{border:0;background:var(--gold);color:#1c2740;font-weight:700;padding:0 12px;border-radius:0 4px 4px 0;cursor:pointer}
+
+.wrap{max-width:1040px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.status{font-size:13px;color:var(--muted);margin-bottom:8px;min-height:1em}
+.status.warn{color:var(--link-miss)}
+.article{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px 22px 28px}
+@media (max-width:560px){.article{padding:16px 14px 22px}}
+.a-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.a-head h1{margin:0;font-size:28px;line-height:1.3;text-wrap:balance;flex:1 1 260px;min-width:0}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools a,.btn{display:inline-block;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:4px 12px;border-radius:4px;font-size:13.5px;cursor:pointer;text-decoration:none}
+.tools a:hover,.btn:hover{border-color:var(--gold);text-decoration:none}
+.tools a.on{background:var(--gold-soft);border-color:var(--gold)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.meta{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+
+/* wiki body */
+.wb{min-width:0;overflow-wrap:anywhere}
+.wb h2,.wb h3,.wb h4{cursor:pointer;margin:26px 0 8px;line-height:1.35;text-wrap:balance}
+.wb h2{font-size:22px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.wb h3{font-size:18px}
+.wb h4{font-size:16px}
+.wb .sn{color:var(--link);margin-right:6px;font-variant-numeric:tabular-nums}
+.wb .sec.fold > .sec-body{display:none}
+.wb .sec.fold > h2,.wb .sec.fold > h3{opacity:.6}
+.wb p{margin:6px 0}
+.wb ul{margin:6px 0;padding-left:22px}
+.wb li{margin:2px 0}
+.wb blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--gold);background:var(--gold-soft);border-radius:0 4px 4px 0}
+.wb hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.wb del{opacity:.65}
+.wb .fn{font-size:11.5px;vertical-align:super;line-height:0;margin:0 1px}
+.wb .fn a{color:var(--note)}
+.wb .notes{margin-top:28px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--muted)}
+.wb .notes div{margin:3px 0}
+.wb .notes a{color:var(--note)}
+.toc{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:10px 18px 10px 14px;margin:10px 0 4px;font-size:14px;max-width:100%}
+.toc b{display:block;margin-bottom:4px}
+.toc div{padding-left:calc(var(--lv) * 16px)}
+.toc .sn{color:var(--link);margin-right:4px}
+.info{float:right;width:300px;margin:4px 0 14px 18px;border:2px solid var(--ink-2);border-radius:4px;overflow:hidden;font-size:14px}
+.info .it{background:var(--ink);color:#fff;text-align:center;font-weight:700;padding:8px;font-size:16px}
+.info .it small{display:block;font-weight:400;color:var(--gold);font-size:12.5px}
+.info table{width:100%;border-collapse:collapse}
+.info th{width:34%;background:var(--gold-soft);text-align:left;padding:6px 8px;vertical-align:top;font-weight:500;border-top:1px solid var(--line)}
+.info td{padding:6px 8px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+@media (max-width:700px){.info{float:none;width:100%;margin:6px 0 14px}}
+.pic{margin:10px 0;display:inline-block;max-width:100%}
+.pic img{display:block;max-width:100%;max-height:min(80vh,900px);border-radius:4px;border:1px solid var(--line);cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(10,12,18,.94);overflow:auto;display:flex;-webkit-overflow-scrolling:touch}
+.lb[hidden]{display:none}
+.lb img{margin:auto;max-width:100%;max-height:100vh;cursor:zoom-in;background:#fff}
+.lb.full img{max-width:none;max-height:none;cursor:zoom-out}
+.lb-bar{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px;z-index:21}
+.lb-bar button{border:1px solid #fff6;background:#000a;color:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer}
+.pic figcaption{font-size:12.5px;color:var(--muted);margin-top:3px}
+.info .pic{margin:0}
+.info .pic img{max-height:260px;margin:0 auto}
+.cats{clear:both;margin-top:24px;border:1px solid var(--line);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--muted)}
+.cats a{margin-right:10px}
+.c-red{color:#d23b2f}.c-blue{color:#2a63d4}.c-gray{color:var(--muted)}.c-gold{color:var(--gold)}
+.big{font-size:1.25em;font-weight:700}
+.tbl{overflow-x:auto;margin:10px 0}
+.tbl table{border-collapse:collapse;font-size:14px;min-width:100%}
+.tbl th,.tbl td{border:1px solid var(--line);padding:5px 9px;text-align:left;font-variant-numeric:tabular-nums}
+.tbl th{background:var(--gold-soft)}
+
+/* editor */
+.ed-tabs{display:flex;gap:6px;margin-bottom:8px}
+textarea.src{width:100%;min-height:52vh;border:1px solid var(--line);border-radius:4px;padding:10px;background:var(--bg);font-family:ui-monospace,Consolas,monospace;font-size:13.5px;line-height:1.55;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.row input[type=text],.row select{border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--surface);min-width:0}
+.row input[type=text]{flex:1 1 220px}
+.help{font-size:12.5px;color:var(--muted);margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.help code{background:var(--bg);padding:0 4px;border-radius:3px}
+.conflict{border:1px solid var(--link-miss);color:var(--link-miss);border-radius:4px;padding:8px 10px;margin-top:10px;font-size:13.5px}
+
+/* lists */
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list .when{color:var(--muted);font-variant-numeric:tabular-nums;min-width:110px}
+.list .who{color:var(--muted)}
+.list .sum{color:var(--muted);font-style:italic}
+.talk-msg{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}
+.talk-msg .h{font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.talk-msg .h b{color:var(--fg)}
+.talk-msg .t{white-space:pre-wrap;overflow-wrap:anywhere}
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0}
+.members a{display:block;border:1px solid var(--line);border-radius:6px;padding:10px;text-decoration:none;color:var(--fg);background:var(--surface)}
+.members a:hover{border-color:var(--gold)}
+.members b{display:block;font-size:16px}
+.members small{color:var(--muted);font-size:12.5px}
+.empty{color:var(--muted);padding:24px 0}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+.tl{display:flex;gap:10px;align-items:center;margin:0 0 8px;padding:9px 12px;border:1px solid var(--line);border-left:5px solid #f08c00;border-radius:4px;background:var(--surface);font-size:14px}
+.tl-i{font-size:20px;flex:none}
+.tl-의혹{border-left-color:#7048e8}.tl-토론{border-left-color:#1c7ed6}.tl-반죽{border-left-color:#a0522d}.tl-흑막{border-left-color:#212529}.tl-보호{border-left-color:#2b8a3e}.tl-경축{border-left-color:#e64980}
+.vote{margin:12px 0;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--surface)}
+.vote .v-h{font-weight:800;margin-bottom:8px}
+.vote button.vo{display:block;width:100%;text-align:left;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:7px 10px;margin:5px 0;cursor:pointer}
+.vote button.vo .bar{position:absolute;inset:0 auto 0 0;background:var(--gold-soft);z-index:0;transition:width .3s}
+.vote button.vo span{position:relative;z-index:1}
+.vote button.vo .n{float:right;color:var(--muted);font-size:13px}
+.vote button.vo.mine{border-color:var(--gold);font-weight:700}
+.otd{margin:12px 0;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:6px;padding:10px 14px;background:var(--surface)}
+.otd .o-h{font-weight:800;margin-bottom:6px}
+.otd .o-r{margin:4px 0;font-size:14px}
+.otd .o-r b{color:var(--note)}
+.otd .o-btn{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 0;cursor:pointer;font-size:14px;color:var(--fg)}
+.otd .o-more{font-size:12px;color:var(--link);white-space:nowrap}
+.otd .o-ctx{margin:4px 0 10px;padding:8px 10px;border-radius:4px;background:var(--bg);border:1px solid var(--line);font-size:13px;line-height:1.55}
+.otd .o-l{padding:1px 0}
+.otd .o-l b{color:var(--fg);margin-right:4px}
+.otd .o-l.hit{background:var(--gold-soft);border-radius:3px;padding:2px 4px;font-weight:600}
+.otd .o-tm{color:var(--muted);font-size:11.5px;margin-right:6px;font-variant-numeric:tabular-nums}
+.ad{position:relative;display:flex;gap:12px;align-items:stretch;margin:12px 0;border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden;color:var(--fg);text-decoration:none}
+.ad:hover{text-decoration:none;border-color:var(--gold)}
+.ad img{width:38%;max-width:220px;min-height:110px;object-fit:cover;flex:none;display:block}
+.ad .emo{width:38%;max-width:220px;min-height:110px;flex:none;display:flex;align-items:center;justify-content:center;font-size:54px;background:var(--ad);background-image:linear-gradient(135deg,rgba(255,255,255,.25),rgba(0,0,0,.15))}
+.adpop .emo{display:flex;align-items:center;justify-content:center;height:200px;font-size:96px;background:var(--ad);background-image:linear-gradient(135deg,rgba(255,255,255,.25),rgba(0,0,0,.15))}
+.ad .ad-b{padding:10px 12px 10px 0;display:flex;flex-direction:column;gap:3px;min-width:0}
+.ad .ad-t{font-weight:800;font-size:16px;line-height:1.3}
+.ad .ad-c{font-size:13.5px;color:var(--muted);line-height:1.45}
+.ad .ad-k{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--ad,#d6336c)}
+.ad .ad-cr{font-size:10.5px;color:var(--muted);opacity:.8}
+.ad-tag{position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;letter-spacing:.5px;color:#fff;background:#0009;border-radius:3px;padding:1px 5px}
+.ad-x{position:absolute;bottom:6px;right:6px;border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:2px 4px}
+.adside{position:fixed;top:96px;width:160px;display:none;flex-direction:column;gap:14px;z-index:4}
+.adside.L{left:max(10px,calc(50% - 520px - 180px))}
+.adside.R{right:max(10px,calc(50% - 520px - 180px))}
+@media (min-width:1100px){.adside{display:flex}.wrap{max-width:min(1040px,calc(100vw - 370px))}}
+.adbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--surface);border-top:2px solid var(--gold);box-shadow:0 -3px 10px rgba(0,0,0,.12)}
+@media (max-width:1099px){.adbar.on{display:block}.adbar.on ~ .totop,.totop.lift{bottom:calc(92px + env(safe-area-inset-bottom,0px))}body.has-adbar .wrap{padding-bottom:110px}}
+.adbar a{display:flex;gap:10px;align-items:center;color:var(--fg);text-decoration:none;padding-right:44px}
+.adbar img,.adbar .emo{width:64px;height:64px;flex:none;border-radius:6px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:34px;background:var(--ad)}
+.adbar .t{font-weight:800;font-size:14px;line-height:1.3}
+.adbar .k{font-size:12px;font-weight:700;color:var(--ad,#d6336c)}
+.adbar .x{position:absolute;top:6px;right:8px;border:0;background:#0001;border-radius:50%;width:30px;height:30px;font-size:15px;cursor:pointer;color:var(--fg)}
+.adbar .tag{position:absolute;bottom:8px;right:10px;font-size:10px;font-weight:700;color:#fff;background:#0009;border-radius:3px;padding:1px 5px}
+.ad-s{position:relative;display:block;border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden;color:var(--fg);text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.ad-s:hover{text-decoration:none;border-color:var(--gold)}
+.ad-s img{width:100%;height:130px;object-fit:cover;display:block}
+.ad-s .emo{display:flex;align-items:center;justify-content:center;height:110px;font-size:52px;background:var(--ad);background-image:linear-gradient(135deg,rgba(255,255,255,.25),rgba(0,0,0,.15))}
+.ad-s .ad-b{padding:8px 10px 26px;display:flex;flex-direction:column;gap:3px}
+.ad-s .ad-t{font-weight:800;font-size:14px;line-height:1.3}
+.ad-s .ad-c{font-size:12px;color:var(--muted);line-height:1.4}
+.ad-s .ad-k{font-size:12px;font-weight:700;color:var(--ad,#d6336c)}
+.ad-s .ad-x{position:absolute;bottom:4px;right:6px;border:0;background:none;color:var(--muted);font-size:11px;cursor:pointer}
+.adpop{position:fixed;inset:0;z-index:30;background:rgba(10,12,18,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.adpop[hidden]{display:none}
+.adpop .box{position:relative;width:min(420px,100%);background:var(--surface);border-radius:10px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.adpop .box img{width:100%;height:220px;object-fit:cover;display:block}
+.adpop .in{padding:14px 16px 12px}
+.adpop .ad-t{font-weight:800;font-size:20px;line-height:1.3}
+.adpop .ad-c{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.5}
+.adpop .go{display:block;text-align:center;margin-top:12px;background:var(--ad,#d6336c);color:#fff;border-radius:6px;padding:9px;font-weight:700;text-decoration:none}
+.adpop .foot2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
+.adpop .foot2 button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:4px 0}
+.adpop .x{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;line-height:34px;cursor:pointer}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:6;width:48px;height:48px;border-radius:50%;border:2px solid var(--gold);background:var(--ink);color:#fff;font-size:12px;font-weight:700;line-height:1.1;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.totop.show{opacity:1;pointer-events:auto;transform:none}
+.totop:hover{background:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+/* ---------- Web Auth Gate & Admin UI ---------- */
+.user-ctl{display:flex;align-items:center;gap:6px;margin-left:4px}
+.user-pill{display:inline-flex;align-items:center;gap:5px;color:#e4e7ee;font-size:13px;background:var(--ink-2);border:1px solid #4a5a80;border-radius:16px;padding:3px 10px;white-space:nowrap}
+.user-pill .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.user-btn{border:1px solid #4a5a80;background:transparent;color:#d6dcea;border-radius:4px;padding:4px 8px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.user-btn:hover{border-color:var(--gold);color:#fff}
+.auth-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.auth-gate[hidden]{display:none!important}
+.auth-card{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:8px;padding:28px 24px;box-shadow:0 8px 30px rgba(0,0,0,.08);text-align:center}
+.auth-card .brand{font-family:var(--f-logo);font-size:32px;color:var(--ink);margin-bottom:4px}
+:root[data-theme="dark"] .auth-card .brand{color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .auth-card .brand{color:#fff}}
+.auth-card .brand span{color:var(--gold)}
+.auth-card .sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+.auth-card .msg{font-size:13.5px;margin:14px 0;padding:10px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--line);text-align:left;line-height:1.55}
+.auth-card .msg.err{border-color:var(--link-miss);color:var(--link-miss)}
+.g-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px 16px;border-radius:6px;border:1px solid var(--line);background:#fff;color:#1d2230;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.g-btn:hover{border-color:var(--gold);background:#fafafa}
+.g-btn:disabled{opacity:.6;cursor:wait}
+.adm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.adm-form input,.adm-form select{border:1px solid var(--line);border-radius:4px;padding:7px 9px;background:var(--surface);min-width:0}
+.adm-badge{display:inline-block;font-size:11.5px;padding:1px 6px;border-radius:10px;background:var(--gold-soft);color:var(--note);font-weight:700}
+
+</style>
+</head>
+<body>
+
+<!-- 초대 전용 구글 로그인 게이트 -->
+<div class="auth-gate" id="authGate">
+  <div class="auth-card">
+    <div class="brand">총집합<span>위키</span></div>
+    <p class="sub">한양대 로스쿨 16기 7인의 비공개 위키</p>
+    <div class="msg" id="authMsg">로그인 상태를 확인하는 중…</div>
+    <button class="g-btn" id="googleLoginBtn" type="button" hidden>
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Google 계정으로 로그인
+    </button>
+    <button class="btn" id="gateLogoutBtn" type="button" style="margin-top:10px;width:100%" hidden>다른 Google 계정으로 로그인</button>
+  </div>
+</div>
+
+<!-- 위키 본체 (초대 인증 통과 후에만 표시) -->
+<div id="appShell" hidden>
+<button class="totop" id="toTop" type="button" aria-label="맨 위로">▲<br>맨 위</button>
+<div class="adpop" id="adPop" hidden role="dialog" aria-label="광고"></div>
+<aside class="adside L" id="adL" aria-label="광고"></aside><aside class="adside R" id="adR" aria-label="광고"></aside>
+<div class="adbar" id="adBar" aria-label="광고"></div>
+<!-- otdData loaded securely from Supabase after auth -->
+<div class="lb" id="lb" hidden role="dialog" aria-label="사진 크게 보기"><img id="lbImg" alt=""><div class="lb-bar"><button type="button" id="lbZoom">원래 크기</button><button type="button" id="lbClose">✕ 닫기</button></div></div>
+
+<header class="top"><div class="top-in">
+  <button class="backbtn" id="backBtn" type="button" aria-label="뒤로" hidden>← 뒤로</button>
+  <a class="logo" href="#main">총집합<span>위키</span></a>
+  <nav class="nav">
+    <a href="#recent">최근 변경</a>
+    <a href="#all">모든 문서</a>
+    <a href="#random" id="randomLink">랜덤</a>
+    <a href="#new">새 문서</a>
+  </nav>
+  <form class="search" id="searchForm" role="search">
+    <input id="q" type="search" placeholder="문서 검색" aria-label="문서 검색">
+    <button type="submit">검색</button>
+  </form>
+  <div class="user-ctl" id="userCtl"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="status" id="status">문서를 불러오는 중…</div>
+  <div id="view">
+    <div class="article">
+      <div class="a-head"><h1>총집합 위키</h1></div>
+      <p class="empty">한양대 로스쿨 16기 일곱 명의 위키예요. 문서가 아직 없으면 위쪽 <b>새 문서</b>로 첫 문서를 만들 수 있어요.</p>
+    </div>
+  </div>
+  <div class="foot">총집합 위키 · 초대된 멤버만 열람·편집할 수 있습니다 (편집 역사 보존)</div>
+</main>
+</div>
+
+<script>
+(() => {
+
+const WIKI_CFG = window.WIKI_CONFIG || {};
+const SB_URL = String(WIKI_CFG.SUPABASE_URL || "").replace(/\/$/, "");
+const SB_KEY = String(WIKI_CFG.SUPABASE_ANON_KEY || "");
+const MEDIA_BUCKET = WIKI_CFG.MEDIA_BUCKET || "wiki-media";
+const CFG_READY = Boolean(SB_URL && SB_KEY && !SB_URL.includes("YOUR_PROJECT") && !SB_KEY.includes("YOUR_"));
+function resolveBlobUrl(url){
+  if (!url) return "";
+  if (url.startsWith("/_blob/") && CFG_READY){
+    return `${SB_URL}/storage/v1/object/public/${MEDIA_BUCKET}/blobs/${url.slice(7)}`;
+  }
+  return url;
+}
+let sb = null, myEmail = "", myProfile = null, allowedList = [];
+
+const MEMBERS = ["김도현","김미지","이재혁","윤서주","김성태","이찬후","최장혁"];
+const $ = s => document.querySelector(s);
+const view = $("#view"), statusEl = $("#status");
+let db = null, user = null, myId = null, canWrite = true, assets = null, isOwner = false;
+let accounts = {};          // uid -> {name}  (owner-assigned labels)
+let profs = {};             // uid -> profile (resolved per render)
+async function resolveIds(ids){
+  ids = [...new Set(ids.filter(Boolean))];
+  if (!user || !ids.length) return;
+  try { Object.assign(profs, await user.profiles(ids)); } catch {}
+}
+function acctOrder(){ return Object.keys(profs).sort(); }
+// 편집자 표시: 항상 실제 계정 이름(계정에 등록된 이름)만 보여 준다. 계정 없이 들어온 기록(클로콩 일괄 작업)만 저장된 이름을 쓴다.
+let myName = "";
+function who(r){
+  if (!r.by) return `<b>${esc(r.byName || "알 수 없음")}</b>`;
+  const pr = profs[r.by];
+  const dot = pr?.color ? `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${esc(pr.color)};margin-right:4px"></span>` : "";
+  const nm = pr?.name || (r.by === myId && myName) || "";
+  return `${dot}<b>${nm ? esc(nm) : "이름 없는 계정"}</b>${pr?.guest ? ` <span class="c-gray">(게스트)</span>` : ""}`;
+}
+function labelCtl(){ return ""; }
+// 수정 요약: 이전 판과 비교해 몇 줄 늘고 줄었는지, 어느 문단이 바뀌었는지
+function diffSummary(oldB, newB){
+  if (oldB == null) return "새 문서";
+  const A = String(oldB).split("\n"), B = String(newB).split("\n");
+  const cnt = arr => { const m = new Map(); for (const l of arr) m.set(l, (m.get(l) || 0) + 1); return m; };
+  const ca = cnt(A), cb = cnt(B);
+  const secs = new Set(); let add = 0, del = 0, firstAdd = "", firstDel = "";
+  const walk = (arr, other, isAdd) => {
+    let h = "도입부"; const left = new Map(other);
+    for (const l of arr){
+      const m = l.match(/^={2,3}\s*(.+?)\s*={2,3}\s*$/); if (m) h = m[1];
+      const n = left.get(l) || 0;
+      if (n > 0){ left.set(l, n - 1); continue; }
+      if (!l.trim()) continue;
+      secs.add(h);
+      if (isAdd){ add++; if (!firstAdd) firstAdd = l; } else { del++; if (!firstDel) firstDel = l; }
+    }
+  };
+  walk(B, ca, true); walk(A, cb, false);
+  if (!add && !del) return "내용 변화 없음";
+  const cut = s => { s = s.replace(/^[*>\s]+/, "").replace(/'''/g, ""); return s.length > 28 ? s.slice(0, 28) + "…" : s; };
+  const where = [...secs].slice(0, 3).map(s => `'${s}'`).join(", ") + (secs.size > 3 ? ` 외 ${secs.size - 3}곳` : "");
+  const what = add && del ? `수정: "${cut(firstAdd)}"` : add ? `추가: "${cut(firstAdd)}"` : `삭제: "${cut(firstDel)}"`;
+  return `${where} · +${add}줄 −${del}줄 · ${what}`;
+}
+document.addEventListener("change", async ev => {
+  const s = ev.target.closest("[data-label]"); if (!s || !s.value || !db) return;
+  try { await db.doc("accounts/" + s.dataset.label).set({name: s.value, at: Date.now()}); }
+  catch { setStatus("이름을 저장하지 못했어요.", true); }
+});
+let pages = new Map();       // slug -> data
+let titleIdx = new Map();    // title -> slug
+let loaded = false;
+let talkAll = [];
+let edState = null;          // {slug, rev, title}
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const setStatus = (t, warn) => { statusEl.textContent = t || ""; statusEl.className = "status" + (warn ? " warn" : ""); };
+const fmt = ms => { if (!ms) return ""; const d = new Date(ms); const p = n => String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const getName = () => { try { return localStorage.getItem("cj-editor") || ""; } catch { return ""; } };
+const putName = n => { try { localStorage.setItem("cj-editor", n); } catch {} };
+const newSlug = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+
+function rebuildIdx(){ titleIdx = new Map(); for (const [s,p] of pages) if (p.title) titleIdx.set(p.title, s); }
+function slugFor(title){ return titleIdx.get(title.trim()); }
+
+/* ---------- wiki markup ---------- */
+const COLORS = {red:"c-red",blue:"c-blue",gray:"c-gray",gold:"c-gold"};
+function inline(s, notes){
+  // s is already escaped
+  s = s.replace(/\[\*\s?((?:\[\[[^\]]*\]\]|[^\]])*)\]/g, (_, t) => { notes.push(t); const n = notes.length; return `<span class="fn"><a href="javascript:void 0" data-fn="${n}">[${n}]</a></span>`; });
+  s = s.replace(/\{\{\{#(red|blue|gray|gold) ([^}]*)\}\}\}/g, (_, c, t) => `<span class="${COLORS[c]}">${t}</span>`);
+  s = s.replace(/\{\{\{\+1 ([^}]*)\}\}\}/g, (_, t) => `<span class="big">${t}</span>`);
+  s = s.replace(/\[\[이미지:([^\]|\s]+)(?:\|([^\]]*))?\]\]/g, (_, url, cap) => {
+    if (!/^(\/|https:\/\/)/.test(url)) return "";
+    const srcUrl = resolveBlobUrl(url); return `<figure class="pic"><img src="${srcUrl}" alt="${cap || "사진"}" loading="lazy">${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+  });
+  s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target, label) => {
+    target = target.trim();
+    if (target.startsWith("분류:")) return "";
+    if (/^https?:\/\//.test(target)) return `<a href="${target}" target="_blank" rel="noopener">${label || target}</a>`;
+    const slug = slugFor(target.replace(/&amp;/g,"&"));
+    return slug ? `<a href="#${slug}">${label || target}</a>` : `<a class="miss" href="javascript:void 0" data-create="${target}">${label || target}</a>`;
+  });
+  s = s.replace(/'''(.+?)'''/g, "<b>$1</b>").replace(/''(.+?)''/g, "<i>$1</i>").replace(/~~(.+?)~~/g, "<del>$1</del>").replace(/__(.+?)__/g, "<u>$1</u>");
+  return s;
+}
+function render(src, title){
+  const lines = String(src || "").replace(/\r/g,"").split("\n");
+  const notes = [], info = [], cats = [], heads = [], tls = [];
+  let infoTitle = title;
+  const out = [];
+  let list = null, quote = null, para = [], tbl = null;
+  const flush = () => {
+    if (para.length){ out.push(`<p>${para.join("<br>")}</p>`); para = []; }
+    if (list){ out.push(`<ul>${list.join("")}</ul>`); list = null; }
+    if (quote){ out.push(`<blockquote>${quote.join("<br>")}</blockquote>`); quote = null; }
+    if (tbl){ out.push(`<div class="tbl"><table>${tbl.join("")}</table></div>`); tbl = null; }
+  };
+  const counters = [0,0,0];
+  for (const raw of lines){
+    const line = raw.replace(/\s+$/,"");
+    let m;
+    for (const c of raw.matchAll(/\[\[분류:([^\]]+)\]\]/g)) cats.push(c[1].trim());
+    if (/^\s*\[\[분류:[^\]]+\]\]\s*$/.test(line)) continue;
+    if ((m = line.match(/^@(.+?):\s*(.*)$/))){ if (m[1].trim() === "제목") infoTitle = m[2]; else info.push([m[1].trim(), m[2]]); continue; }
+    if ((m = line.match(/^(={2,4})\s*(.+?)\s*\1$/))){
+      flush();
+      const lv = m[1].length - 2;
+      counters[lv]++; for (let i = lv+1; i < 3; i++) counters[i] = 0;
+      const num = counters.slice(0, lv+1).join(".") + ".";
+      heads.push({lv, num, text: m[2]});
+      out.push({head: true, lv, num, text: inline(esc(m[2]), notes), id: "s-" + heads.length});
+      continue;
+    }
+    if (/^-{4,}$/.test(line)){ flush(); out.push("<hr>"); continue; }
+    if ((m = line.match(/^\|\|(.*)\|\|$/))){
+      if (para.length || list || quote) { const t = tbl; tbl = null; flush(); tbl = t; }
+      tbl = tbl || [];
+      const cells = m[1].split("||");
+      const isHead = cells.every(c => /^\s*'''.*'''\s*$/.test(c)) && !tbl.length;
+      tbl.push("<tr>" + cells.map(c => isHead ? `<th>${inline(esc(c.replace(/'''/g,"").trim()), notes)}</th>` : `<td>${inline(esc(c.trim()), notes)}</td>`).join("") + "</tr>");
+      continue;
+    }
+    if ((m = line.match(/^(\s*)\*\s?(.*)$/))){
+      if (para.length || quote || tbl) { const l = list; list = null; flush(); list = l; }
+      list = list || [];
+      const depth = Math.min(Math.floor(m[1].length / 2), 3);
+      list.push(`<li style="margin-left:${depth*18}px">${inline(esc(m[2]), notes)}</li>`);
+      continue;
+    }
+    if ((m = line.match(/^>\s?(.*)$/))){
+      if (para.length || list || tbl) { const q = quote; quote = null; flush(); quote = q; }
+      quote = quote || []; quote.push(inline(esc(m[1]), notes)); continue;
+    }
+    if ((m = line.match(/^\s*\[\[틀:([^\]|]+?)(?:\|([^\]]+))?\]\]\s*$/))){
+      const kind = m[2] ? m[1].trim() : "주의", txt = m[2] || m[1];
+      const ico = {주의:"⚠️", 의혹:"🕵️", 토론:"💬", 반죽:"🥟", 흑막:"🐰", 보호:"🔒", 경축:"🎉"}[kind] || "📌";
+      tls.push(`<div class="tl tl-${esc(kind)}"><span class="tl-i">${ico}</span><span>${inline(esc(txt), notes)}</span></div>`); continue;
+    }
+    if ((m = line.match(/^\s*\[\[투표:([A-Za-z0-9_-]+)\|([^|\]]+)\|([^\]]+)\]\]\s*$/))){
+      flush();
+      const opts = m[3].split("/").map(s => s.trim()).filter(Boolean);
+      out.push(`<div class="vote" data-vote="${esc(m[1])}" data-opts="${esc(JSON.stringify(opts))}"><div class="v-h">🏆 ${inline(esc(m[2]), notes)}</div><div class="v-b"><span class="meta">투표를 불러오는 중…</span></div></div>`); continue;
+    }
+    if (line.trim() === "[[오늘]]"){ flush(); out.push(`<div class="otd" data-otd="1"></div>`); continue; }
+    if (line.trim() === "[[편집랭킹]]"){ flush(); out.push(`<div class="erank" data-erank="1"><p class="meta">편집 기록을 집계하는 중…</p></div>`); continue; }
+    if (!line.trim()){ flush(); continue; }
+    if (line.trim() === "[목차]") { flush(); out.push({toc:true}); continue; }
+    if (list || quote || tbl) flush();
+    para.push(inline(esc(line), notes));
+  }
+  flush();
+  // sections
+  let html = "", open = [];
+  const tocHtml = heads.length >= 3 ? `<div class="toc"><b>목차</b>${heads.map((h,i)=>`<div style="--lv:${h.lv}"><a href="javascript:void 0" data-goto="s-${i+1}"><span class="sn">${h.num}</span>${inline(esc(h.text), [])}</a></div>`).join("")}</div>` : "";
+  let tocPlaced = out.some(o => o && o.toc);
+  for (const o of out){
+    if (o && o.toc){ html += tocHtml; continue; }
+    if (o && o.head){
+      if (!tocPlaced){ html += tocHtml; tocPlaced = true; }
+      while (open.length && open[open.length-1] >= o.lv){ html += "</div></div>"; open.pop(); }
+      const tag = "h" + (o.lv + 2);
+      html += `<div class="sec"><${tag} id="${o.id}"><span class="sn">${o.num}</span>${o.text}</${tag}><div class="sec-body">`;
+      open.push(o.lv); continue;
+    }
+    html += o;
+  }
+  while (open.length){ html += "</div></div>"; open.pop(); }
+  let infoHtml = "";
+  if (info.length){
+    const sub = info.find(([k]) => k === "한줄평");
+    infoHtml = `<aside class="info"><div class="it">${inline(esc(infoTitle), notes)}${sub ? `<small>${inline(esc(sub[1]), notes)}</small>` : ""}</div><table>${info.filter(([k]) => k !== "한줄평").map(([k,v]) => `<tr><th>${esc(k)}</th><td>${inline(esc(v), notes)}</td></tr>`).join("")}</table></aside>`;
+  }
+  const notesHtml = notes.length ? `<div class="notes">${notes.map((n,i)=>`<div id="fn-${i+1}"><a href="javascript:void 0" data-fn="${i+1}">[${i+1}]</a> ${inline(n, [])}</div>`).join("")}</div>` : "";
+  const catHtml = cats.length ? `<div class="cats">분류: ${cats.map(c => { const s = slugFor("분류:" + c); return s ? `<a href="#${s}">${esc(c)}</a>` : `<a href="#all" data-cat="${esc(c)}">${esc(c)}</a>`; }).join("")}</div>` : "";
+  return {html: `<div class="wb">${tls.join("")}${infoHtml}${html}${notesHtml}${catHtml}</div>`, cats};
+}
+
+/* ---------- views ---------- */
+function headBar(slug, title, active){
+  const t = (k, label) => `<a href="#${k}${k ? "-" : ""}${slug}" class="${active === k ? "on" : ""}">${label}</a>`;
+  return `<div class="a-head"><h1>${esc(title)}</h1><div class="tools">
+    <a href="#${slug}" class="${active === "" ? "on" : ""}">문서</a>${t("edit","편집")}${t("talk","토론")}${t("hist","역사")}</div></div>`;
+}
+function catsOf(p){ return [...String(p.body||"").matchAll(/\[\[분류:([^\]]+)\]\]/g)].map(m => m[1].trim()); }
+
+// ===== 광고 (총집합 위키 패러디 광고. 실제 업체와 무관) =====
+const ADS = [
+  {id:"udon", img:"/_blob/0d390326ef01db79f59393d423bd80b0", c:"#e8590c", href:"#hyuktel",
+   t:"혁텔 시그니처 · 명란크림우동", d:"명란볶음우동, 명란크림리조또, 명란볶음밥을 거쳐 완성된 명란 유니버스의 끝판왕. 셰프가 직접 끓이고, 직접 나릅니다.",
+   k:"새벽 3시까지 영업* →", s:"*셰프가 던파 숙제 중이면 주문 불가 · 정산은 엔빵", cr:"사진: Syced, CC0 (Wikimedia Commons)"},
+  {id:"burger", img:"/_blob/2fd41e85cf8f976b3dcf4a3c72d5ac1d", c:"#2b8a3e", href:"#seongtae",
+   t:"NEW 성태버거 · 앙꼬 듬뿍", d:"빵 사이에 앙꼬가 슬그머니. 한 입 베어 물면 저절로 터져 나오는 그 소리, \"크아악!\"",
+   k:"결론: 맛있음 — 김성태 →", s:"앙꼬 사이에 다른 걸 묻히는 행위는 총집합법으로 금지됩니다", cr:"이미지: 사용자 제공"},
+  {id:"casper", img:"/_blob/22e33edd5257da130506762152ffe4b1", c:"#4f6b3a", href:"#janghyuk",
+   t:"장혁 모터스 · 현대 캐스퍼 (애칭 캐스콩)", d:"\"포르쉐, 벤츠도 아이고~ 캐스퍼니까 니가 생각이 있어서 샀겠지~\" — 큰누나. 광주 출신 경차, 좁은 골목 주차도 문제없습니다.",
+   k:"시승 문의는 방장에게 →", s:"부식 이슈는 마음에만 있습니다 · 알로이 휠 검색 중", cr:"이미지: 현대자동차 홍보 사진(사용자 제공) · 실제 업체와 무관"},
+  {id:"candy", img:"/_blob/94965f1bbd27a89d17dc1e7aff4d328d", fit:1, c:"#e64980", href:"#seongtae",
+   t:"아와다마 사탕 산타 서비스", d:"시험 기간, 내 자리에 사탕이 놓여 있다면… 보낸 사람은 묻지 마세요. 익명의 '사랑이 넘치는 어피치'가 다녀갔습니다.",
+   k:"산타 신청하기 →", s:"선물 대상은 산타 마음대로 · 감사 인사는 단톡방에", cr:"이미지: 아와다마 사탕(사용자 제공) · 실제 업체와 무관"},
+  {id:"taxi", emo:"🚕", c:"#f59f00", href:"#seongtae",
+   t:"성알택시 · 25분 거리를 18분에", d:"기차 시간 놓칠 것 같나요? 포항 출신 기사 김성태가 책임집니다. 탑승객 이찬후 실제 후기 보유.",
+   k:"지금 호출하기 →", s:"요금: 크아악 한 번 · 안전 운행은 결론적으로 보장", cr:"총집합 위키 패러디 광고"},
+  {id:"film", emo:"📱", c:"#495057", href:"#janghyuk",
+   t:"필름 전문의 최장혁 · 무기포 시공", d:"액정 보호필름, 기포 없이 붙여 드립니다. 휴대폰 구매·요금제 상담까지 원스톱.",
+   k:"시술 예약 →", s:"성공률 99% (2025년 10월 첫 집도 실패 이후 재정비 완료)", cr:"총집합 위키 패러디 광고"},
+  {id:"pogo", img:"/_blob/e2f09bd71a73db08e37c40e7bb325cd0", fit:1, c:"#1971c2", href:"#pokemongo",
+   t:"총켓몬고 신규 트레이너 모집", d:"\"술 먹고 담배 피기 <<<<<<<< 포켓몬고 하기\" — 방장. 레이드 초대 무료, 행파 특파원 실시간 제보 제공.",
+   k:"지금 합류하기 →", s:"개체값 15/15/15 집착 주의 · 갤러리가 포켓몬으로 가득 찰 수 있음", cr:"이미지: Pokémon GO 로고(사용자 제공) · 실제 업체와 무관"},
+  {id:"guide", img:"/_blob/f8562ebdf6a8b86518168439278dd8b4", fit:1, c:"#c2255c", href:"#loveguide",
+   t:"베스트셀러 『찬후의 연애가이드』", d:"총집합 판매 1위. 남해 프린스가 전하는 연애의 정석. 진짜 저자는 아직도 미스터리.",
+   k:"미리보기 →", s:"저자 의혹 진행 중 · 독자 후기는 토론 탭에", cr:"이미지: 사용자 제공 · 패러디"},
+  {id:"turtle", emo:"🐢", c:"#2f9e44", href:"#turtle",
+   t:"행운거북이 분양 중", d:"하닉 탈출, 변시 합격, 레이드 성공까지. 찬후형이 받은 바로 그 기운. 말랑이 버전도 있습니다(김미지 하사).",
+   k:"분양 문의 →", s:"효과는 개인차가 있으며 하닉 주가를 보장하지 않습니다", cr:"총집합 위키 패러디 광고"},
+  {id:"belly", emo:"🏋️", c:"#d9480f", href:"#dohyun",
+   t:"뱃살부대 신병 모집", d:"\"뱃살부대 가입하신 분? 일단 저요\" — 부대장 김도현. 체지방 20% 클럽 동시 가입 가능. \"저요\"라고 한 윤서주는 이미 가입된 회원(최장혁 판정).",
+   k:"입대 신청 →", s:"전역 조건: 3대 400 (재혁 교관 감독)", cr:"총집합 위키 패러디 광고"},
+  {id:"report", emo:"🚨", c:"#ae3ec9", href:"#seoju",
+   t:"윤서주 적발 신고센터 · 24시간 접수", d:"어제랑 같은 옷, 몰래 잡은 파이어, 18기 노리기… 무엇이든 적발합니다. 누적 처리 436건.",
+   k:"제보하기 →", s:"허위 제보 시 버터빵 압수 · 회수된 간식은 간식팟으로", cr:"총집합 위키 패러디 광고"},
+  {id:"gukbap", img:"/_blob/b2deeb1e69100eacc4c72fffe7124cfb", c:"#a61e4d", href:"#gukbap",
+   t:"혁텔 국밥 배달 · 셰프 직배송", d:"셰프가 직접 들고 뛰어갑니다. 엔빵 계산은 결제와 동시에 완료. 웃긴 말은 손님이, 배달은 사장이.",
+   k:"주문하기 →", s:"배달 중 국물 손실 시 중용의 마음으로 이해 부탁", cr:"이미지: 돼지국밥(사용자 제공)"},
+  {id:"stock", emo:"📈", c:"#0ca678", href:"#stocks",
+   t:"최장혁 매매공시 실시간 알림", d:"하닉 88만 원부터 150만 원 매도까지. 방장의 매수·매도를 가장 빠르게 받아 보세요. 따라 산 사람도 있습니다.",
+   k:"알림 받기 →", s:"과거 수익률은 미래를 보장하지 않습니다 · 투자 권유 아님", cr:"총집합 위키 패러디 광고"},
+  {id:"legend", emo:"⚔️", c:"#5c3d2e", href:"#legend",
+   t:"RPG 「성태의 전설: 앙망의 숨결」", d:"하루 만에 v1.3.5까지 패치된 총집합 오리지널 게임. 주인공은 본인 동의 없이 김성태.",
+   k:"지금 플레이 →", s:"대규모 업데이트 예정 · 버그 제보는 방장에게", cr:"총집합 위키 패러디 광고"},
+  {id:"bbq", img:"/_blob/e01f458e0fae21e1c1254099e9aec277", pos:"center 30%", c:"#c92a2a", href:"#dohyun",
+   t:"짱고기 한양대점 · 젊은 날의 우정을 굽습니다", d:"\"짱고기는 돼지고기 먹으러 가는 곳이 아니다. 젊은 날의 우정을 쌓으러 가는 곳이다.\" — 김도현 회장",
+   k:"오늘 7시, 짱고기 집합 →", s:"총집합 창립 모임 장소 후보 · 비빔국수 핵꿀맛(김미지)", cr:"이미지: 짱고기 한양대점(사용자 제공)"},
+  {id:"mint", img:"/_blob/e46d7ea3955d259eac3e27b3ae10602c", c:"#1c7ed6", href:"#janghyuk",
+   t:"직구부장의 민티아 공동구매", d:"콜드 스매시, 드라이하드, 포도맛까지. \"민티아는 제가 아끼는 제품입니다.\" — 직구부장 최장혁",
+   k:"공구 참여하기 →", s:"2개 초과 시 추가 배송 · 재고 소진 시 방장이 먹음", cr:"이미지: 아사히 MINTIA(사용자 제공) · 실제 업체와 무관"},
+  {id:"onigiri", img:"/_blob/e836dfd2385eda37dd286a8a53748288", c:"#5f3dc4", href:"#hyuktel",
+   t:"혁텔 신메뉴 · 감태주먹밥", d:"감태파스타, 카나페, 냉면에 이은 혁텔 시즌 메뉴. 닭가슴살 토핑 무료 추가. 운동 끝나고 오세요.",
+   k:"혁텔 메뉴판 보기 →", s:"중용의 마음으로 조리합니다", cr:"이미지: 감태주먹밥(사용자 제공)"},
+  {id:"nahicha", img:"/_blob/da6df7b14b7d7973527e6cc3bb5b87e9", fit:1, c:"#8d6e63", href:"#places",
+   t:"나히차 왕십리점 · 함께주문 1위", d:"총집합 함께주문 초대장 62회의 주인공. 레이드 끝나고 한 잔, 공부 끝나고 한 잔. 마조로9길에서 기다립니다.",
+   k:"함께주문 열기 →", s:"당도 조절은 셀프 · 초대 링크는 방장이", cr:"이미지: 나히차 로고(사용자 제공) · 실제 업체와 무관"},
+  {id:"seafood", img:"/_blob/67a73eef74bb9cdd448795593fd78b99", pos:"center 30%", c:"#c92a2a", href:"#places",
+   t:"용답 바다생마차 · 조개찜", d:"\"생마차 아니고 용답 바다 생마차다\" — 이재혁. 회식 후보 단골, 네온사인 아래 조개가 익어 갑니다.",
+   k:"회식 후보 등록 →", s:"생맥주 2000원 · 용답19길 · 김뚜껑과 미스타교자 사이", cr:"이미지: 바다생마차(사용자 제공)"},
+  {id:"gyoza", img:"/_blob/c73bb8c180c3443bab52f4f6e66c81ff", c:"#e8590c", href:"#places",
+   t:"미스타교자 용답역점", d:"김미지 특파원이 직접 사전답사를 마친 교자집. \"미스터교자 슛슛슛\"",
+   k:"답사 보고서 보기 →", s:"이름은 미스타, 다들 미스터라고 부름 · 용답19길 10", cr:"이미지: 미스타교자 용답역점(사용자 제공)"},
+  {id:"hof", emo:"🍺", c:"#495057", href:"#places",
+   t:"[추모] 사근동 하이트호프", d:"2024년 총집합의 2차를 책임졌던 그곳. \"하홒에서 먹다가 살아남는 자들만 재혁텔\" — 이제는 추억 속으로.",
+   k:"그날을 기억하기 →", s:"최근 폐업 · 102회 언급의 전설", cr:"총집합 위키 패러디 광고"},
+  {id:"herecafe", img:"/_blob/a059693ea7c09d5752c5668cd569432e", c:"#2b8a3e", href:"#seongtae",
+   t:"히어카페 · 김성태 카공 성지", d:"사근동길 55. 오늘도 누군가 '결론:'을 쓰러 옵니다. 스도쿠 책 지참 금지(?)",
+   k:"자리 맡기 →", s:"건너편 압구정찌개마을에서 김찌 후 입장 추천", cr:"이미지: 히어카페(사용자 제공)"},
+  {id:"pradahyuk", img:"/_blob/dbbd0181e7fd662476f350b687f9d9b8", fit:1, c:"#212529", href:"#janghyuk",
+   t:"프라다혁 셀렉트", d:"\"저만 믿고 따라오시면 여러분도 프라다 가방을 살 수 있습니다~~!\" 가방에 패션 안경까지, 성공한 남자의 삶 세트.",
+   k:"셀렉트샵 구경 →", s:"반품 문의는 윤서주에게 · 실제 브랜드와 무관", cr:"이미지: PRADA 로고(사용자 제공) · 패러디이며 실제 브랜드와 무관"},
+  {id:"lawbook", emo:"⚖️", c:"#1c2740", href:"#precedents",
+   t:"신간 『총집합 판례집』", d:"2025고단917 총집합법 위반 사건부터 뱃살부대 회원 확인 사건까지. 로스쿨생 필독서(총집합 기준).",
+   k:"판례 열람 →", s:"변시 출제 가능성: 없음", cr:"총집합 위키 패러디 광고"},
+  {id:"vote", emo:"🏆", c:"#d6a224", href:"#awards2026",
+   t:"2026 총집합 연말 시상식 투표 중", d:"대상, 수다왕, 올해의 의혹, 올해의 광고까지. 한 사람 한 표, 결과는 실시간 공개.",
+   k:"지금 투표하기 →", s:"본인 투표 가능 · 양심은 윤서주가 적발", cr:"총집합 위키 패러디 광고"},
+  {id:"news", emo:"📰", c:"#5c7cfa", href:"#monthly",
+   t:"월간 총집합 정기 구독", d:"2024년 6월 창간호부터 30호까지. 매달 1면은 그달 가장 크게 터진 한마디.",
+   k:"구독하기 (무료) →", s:"오보 정정은 독자 몫", cr:"총집합 위키 패러디 광고"}
+];
+const adClosed = new Set(), adPick = new Map();
+window.addEventListener("hashchange", () => adPick.clear());
+// 팝업 광고는 사용자 요청으로 끔 (광고는 맨 위 1개 + 양옆 1개씩)
+const pickAds = n => { const a = ADS.filter(x => !adClosed.has(x.id)).sort(() => Math.random() - .5); return a.slice(0, n); };
+function adVis(a, big){
+  if (a.img) return `<img src="${resolveBlobUrl(a.img)}" alt="" loading="lazy" style="${a.pos ? `object-position:${a.pos};` : ""}${a.fit ? "object-fit:contain;background:#fff;padding:8px;box-sizing:border-box;" : ""}">`;
+  return `<span class="emo${big ? " big" : ""}" aria-hidden="true">${a.emo}</span>`;
+}
+function adHTML(a){
+  if (!a) return "";
+  return `<a class="ad" href="${a.href}" style="--ad:${a.c}" data-ad="${a.id}">${adVis(a, false)}<span class="ad-b"><span class="ad-t">${esc(a.t)}</span><span class="ad-c">${esc(a.d)}</span><span class="ad-k">${esc(a.k)}</span><span class="ad-cr">${esc(a.s)} · ${esc(a.cr)}</span></span><span class="ad-tag">AD</span><button class="ad-x" type="button" data-adx="${a.id}" aria-label="광고 닫기">광고 닫기 ✕</button></a>`;
+}
+document.addEventListener("click", ev => {
+  const x = ev.target.closest("[data-adx]"); if (!x) return;
+  ev.preventDefault(); ev.stopPropagation(); adClosed.add(x.dataset.adx); x.closest(".ad, .ad-s")?.remove();
+}, true);
+let sideKey = "", adBarClosed = false;
+function fillSides(key){
+  if (key === sideKey) return; sideKey = key;
+  const used = new Set((adPick.get(key) || []).map(a => a.id));
+  const pool = ADS.filter(a => !adClosed.has(a.id) && !used.has(a.id)).sort(() => Math.random() - .5);
+  const card = a => `<a class="ad-s" href="${a.href}" style="--ad:${a.c}">${adVis(a, false)}<span class="ad-b"><span class="ad-t">${esc(a.t)}</span><span class="ad-c">${esc(a.d.length > 60 ? a.d.slice(0, 60) + "…" : a.d)}</span><span class="ad-k">${esc(a.k)}</span></span><span class="ad-tag">AD</span><button class="ad-x" type="button" data-adx="${a.id}" aria-label="광고 닫기">닫기 ✕</button></a>`;
+  const L = $("#adL"), R = $("#adR");
+  if (L) L.innerHTML = pool.slice(0, 1).map(card).join("");
+  if (R) R.innerHTML = pool.slice(1, 2).map(card).join("");
+  const B = $("#adBar"), b = pool[2];
+  if (B && b && !adBarClosed){
+    B.innerHTML = `<a href="${b.href}" style="--ad:${b.c}">${adVis(b, false)}<span><span class="t">${esc(b.t)}</span><br><span class="k">${esc(b.k)}</span></span></a><span class="tag">AD</span><button class="x" type="button" id="adBarX" aria-label="광고 닫기">✕</button>`;
+    B.classList.add("on"); document.body.classList.add("has-adbar"); $("#toTop")?.classList.add("lift");
+    $("#adBarX").onclick = () => { adBarClosed = true; B.classList.remove("on"); B.innerHTML = ""; document.body.classList.remove("has-adbar"); $("#toTop")?.classList.remove("lift"); };
+  }
+}
+function showAdPopup(){
+  let skip = false;
+  try { skip = localStorage.getItem("adSkip") === new Date().toDateString() || sessionStorage.getItem("adSeen") === "1"; } catch {}
+  if (skip) return;
+  try { sessionStorage.setItem("adSeen", "1"); } catch {}
+  const a = ADS[Math.floor(Math.random() * ADS.length)], pop = $("#adPop");
+  pop.innerHTML = `<div class="box" style="--ad:${a.c}">${adVis(a, true)}<button class="x" type="button" id="adPopX" aria-label="광고 닫기">✕</button><div class="in"><span class="ad-tag" style="position:static;display:inline-block;margin-bottom:6px">AD · 총집합 위키 광고</span><div class="ad-t">${esc(a.t)}</div><div class="ad-c">${esc(a.d)}</div><a class="go" href="${a.href}" id="adPopGo">${esc(a.k)}</a><div class="foot2"><button type="button" id="adPopDay">오늘 하루 보지 않기</button><span>${esc(a.cr)}</span></div></div></div>`;
+  pop.hidden = false;
+  const close = () => { pop.hidden = true; pop.innerHTML = ""; };
+  $("#adPopX").onclick = close; $("#adPopGo").onclick = close;
+  $("#adPopDay").onclick = () => { try { localStorage.setItem("adSkip", new Date().toDateString()); } catch {} close(); };
+  pop.onclick = ev => { if (ev.target === pop) close(); };
+}
+
+// ===== 투표 · N년 전 오늘 =====
+let votes = [], votesSub = false;
+function subVotes(){
+  if (!db || votesSub) return; votesSub = true;
+  db.collection("votes").onSnapshot(snap => { votes = snap.docs.map(d => d.data()); hydrateVotes(); }, () => {});
+}
+function hydrateVotes(){
+  for (const el of document.querySelectorAll("[data-vote]")){
+    const id = el.dataset.vote; let opts = []; try { opts = JSON.parse(el.dataset.opts); } catch {}
+    const vs = votes.filter(v => v.award === id && opts.includes(v.choice));
+    const mine = vs.find(v => v.by && v.by === myId)?.choice;
+    const total = vs.length;
+    const cnt = o => vs.filter(v => v.choice === o).length;
+    const top = Math.max(0, ...opts.map(cnt));
+    el.querySelector(".v-b").innerHTML = opts.map(o => { const n = cnt(o), pct = total ? Math.round(n / total * 100) : 0;
+      return `<button class="vo${o === mine ? " mine" : ""}" type="button" data-vo="${esc(o)}"><span class="bar" style="width:${pct}%"></span><span>${n && n === top ? "👑 " : ""}${esc(o)}${o === mine ? " ✔" : ""}</span><span class="n">${n}표 · ${pct}%</span></button>`; }).join("")
+      + `<div class="meta">총 ${total}표 · ${db && myId ? (mine ? "다른 후보를 누르면 표가 옮겨져요" : "후보를 눌러 투표하세요 (한 사람 한 표)") : "로그인한 편집자만 투표할 수 있어요"}</div>`;
+  }
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-vo]"); if (!b) return;
+  const el = b.closest("[data-vote]"); if (!db || !myId){ setStatus("투표하려면 구글 계정으로 로그인해야 해요.", true); return; }
+  try { await db.doc(`votes/${el.dataset.vote}__${myId}`).set({award: el.dataset.vote, choice: b.dataset.vo, by: myId, at: Date.now()}); }
+  catch { setStatus("투표를 저장하지 못했어요. 편집 권한이 있는지 확인해 주세요.", true); }
+});
+let OTD = null;
+/* OTD loaded from Supabase stats/otd after auth */
+function hydrateOtd(){
+  for (const el of document.querySelectorAll("[data-otd]")){
+    if (!OTD){ el.innerHTML = ""; continue; }
+    const now = new Date(); let d = new Date(now), rows = [], back = 0;
+    for (; back < 30; back++){
+      const k = String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+      rows = (OTD[k] || []).filter(r => r.y < now.getFullYear() || back > 0);
+      if (rows.length) break; d.setDate(d.getDate() - 1);
+    }
+    const md = `${d.getMonth()+1}월 ${d.getDate()}일`;
+    el.innerHTML = `<div class="o-h">📅 ${back ? `가장 가까운 날(${md})의` : `N년 전 오늘, ${md}`} 총집합</div>` + (rows.length ? rows.sort((a,b) => b.y - a.y).map(r =>
+      `<div class="o-r">${r.k ? `<button class="o-btn" type="button" data-otdk="${esc(r.k)}" aria-expanded="false">` : "<span>"}<b>${now.getFullYear() - r.y ? `${now.getFullYear() - r.y}년 전` : "올해"} (${r.y}.${d.getMonth()+1}.${d.getDate()} ${esc(r.tm)}${r.r ? " · " + esc(r.r) : ""})</b> ${esc(r.w)}: "${esc(r.t)}"${r.k ? ` <span class="o-more">맥락 보기 ▾</span></button><div class="o-ctx" hidden></div>` : "</span>"}</div>`).join("") : `<div class="meta">이날은 조용했어요.</div>`)
+      + `<div class="meta">그날 대화에서 반응이 가장 컸던 한마디예요. 누르면 앞뒤 대화가 펼쳐져요. 매일 바뀌어요.</div>`;
+  }
+}
+let OTDCTX = null;
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-otdk]"); if (!b) return;
+  const box = b.nextElementSibling; if (!box) return;
+  const open = box.hidden;
+  box.hidden = !open; b.setAttribute("aria-expanded", String(open));
+  const mo = b.querySelector(".o-more"); if (mo) mo.textContent = open ? "접기 ▴" : "맥락 보기 ▾";
+  if (!open || box.dataset.done) return;
+  box.innerHTML = `<div class="meta">대화를 불러오는 중…</div>`;
+  try {
+    if (!OTDCTX) OTDCTX = await fetch(resolveBlobUrl("/_blob/6d6274b3de8c85094836f47014745d83")).then(r => { if (!r.ok) throw 0; return r.json(); });
+    const rows = OTDCTX[b.dataset.otdk] || [];
+    box.innerHTML = rows.length ? rows.map(([tm, w, t, hit]) => `<div class="o-l${hit ? " hit" : ""}"><span class="o-tm">${esc(tm)}</span><b>${esc(w)}</b> ${esc(t)}</div>`).join("") : `<div class="meta">앞뒤 대화를 찾지 못했어요.</div>`;
+    box.dataset.done = "1";
+  } catch { box.innerHTML = `<div class="meta">대화를 불러오지 못했어요. 다시 눌러 주세요.</div>`; box.hidden = true; b.setAttribute("aria-expanded","false"); if (mo) mo.textContent = "맥락 보기 ▾"; }
+});
+// ===== 편집 랭킹 =====
+const OWN = {dohyun:"김도현", miji:"김미지", jaehyuk:"이재혁", seoju:"윤서주", seongtae:"김성태", chanhoo:"이찬후", janghyuk:"최장혁"};
+async function hydrateRank(){
+  const els = document.querySelectorAll("[data-erank]"); if (!els.length || !db) return;
+  try {
+    const base = (await db.doc("stats/editbase").get()).data() || {counts:{}, upto:0};
+    const C = JSON.parse(JSON.stringify(base.counts || {}));
+    const es = (await db.collection("edits").get()).docs.map(d => d.data()).filter(e => (e.at || 0) > (base.upto || 0));
+    for (const e of es){
+      const k = e.by ? "id:" + e.by : "name:" + (e.byName || "알 수 없음");
+      const c = C[k] = C[k] || {n:0, pages:{}}; c.n++; c.pages[e.slug] = (c.pages[e.slug] || 0) + 1;
+    }
+    await resolveIds(Object.keys(C).filter(k => k.startsWith("id:")).map(k => k.slice(3)));
+    const nameOf = k => k.startsWith("id:") ? (profs[k.slice(3)]?.name || (k.slice(3) === myId && myName) || "이름 없는 계정") : k.slice(5);
+    const rows = Object.entries(C).map(([k, v]) => ({k, name: nameOf(k), ...v})).sort((a, b) => b.n - a.n);
+    const total = rows.reduce((s, r) => s + r.n, 0);
+    const titleOf = s => pages.get(s)?.title || s;
+    const pageCnt = {}; for (const r of rows) for (const [s, n] of Object.entries(r.pages)) pageCnt[s] = (pageCnt[s] || 0) + n;
+    const medal = i => ["🥇","🥈","🥉"][i] || (i + 1);
+    let html = `<div class="tbl"><table><tr><th>순위</th><th>편집자</th><th>편집 수</th><th>가장 많이 고친 문서</th></tr>${rows.map((r, i) => {
+      const fav = Object.entries(r.pages).sort((a, b) => b[1] - a[1])[0];
+      return `<tr><td>${medal(i)}</td><td><b>${esc(r.name)}</b></td><td>${r.n}회 (${Math.round(r.n / total * 100)}%)</td><td>${fav ? `<a href="#${esc(fav[0])}">${esc(titleOf(fav[0]))}</a> ${fav[1]}회` : "-"}</td></tr>`; }).join("")}</table></div>`;
+    const own = rows.filter(r => !r.k.startsWith("name:클로콩")).map(r => { const slug = Object.keys(OWN).find(s => r.name.includes(OWN[s])); if (!slug) return null; const n = r.pages[slug] || 0; return {name: r.name, n, pct: Math.round(n / r.n * 100)}; }).filter(Boolean).sort((a, b) => b.pct - a.pct);
+    html += `<h3 style="margin-top:18px">자기 문서 편집 비율</h3>` + (own.length ? `<div class="tbl"><table><tr><th>편집자</th><th>자기 문서 편집</th><th>판정</th></tr>${own.map(o => `<tr><td>${esc(o.name)}</td><td>${o.n}회 (${o.pct}%)</td><td>${o.pct >= 60 ? "🚨 자기 문서 집착 적발" : o.pct >= 30 ? "👀 관리 중" : "😇 남 문서 위주"}</td></tr>`).join("")}</table></div>` : `<p class="meta">계정 이름과 멤버 이름이 일치하는 편집자가 아직 없어요.</p>`);
+    const topPages = Object.entries(pageCnt).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    html += `<h3 style="margin-top:18px">가장 많이 고쳐진 문서 TOP 10</h3><ol>${topPages.map(([s, n]) => `<li><a href="#${esc(s)}">${esc(titleOf(s))}</a> · ${n}회</li>`).join("")}</ol><p class="meta">총 편집 ${total}회 · 실시간 집계</p>`;
+    els.forEach(el => el.innerHTML = html);
+  } catch { els.forEach(el => el.innerHTML = `<p class="meta">편집 기록을 불러오지 못했어요. 새로고침해 주세요.</p>`); }
+}
+// ===== 생일 =====
+const BDAYS = [["01-16","최장혁","janghyuk"],["02-07","이찬후","chanhoo"],["02-26","김미지","miji"],["09-28","김성태","seongtae"],["10-27","이재혁","jaehyuk"],["10-28","윤서주","seoju"],["12-23","김도현","dohyun"]];
+function bdayBanner(){
+  const now = new Date(), md = String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
+  const today = BDAYS.filter(b => b[0] === md);
+  if (today.length) return `<div class="tl tl-경축" style="font-size:16px"><span class="tl-i">🎂</span><span><b>오늘은 ${today.map(b => `<a href="#${b[2]}">${esc(b[1])}</a>`).join(", ")}의 생일입니다!</b> 생일 축하해요 🎉 <a href="#birthday">생일 달력</a></span></div>`;
+  const next = BDAYS.map(b => { const [m, d] = b[0].split("-").map(Number); let t = new Date(now.getFullYear(), m - 1, d); if (t < now) t = new Date(now.getFullYear() + 1, m - 1, d); return {b, days: Math.ceil((t - now) / 864e5)}; }).sort((a, b) => a.days - b.days)[0];
+  return `<div class="meta" style="margin:6px 0 10px">🎂 다음 생일: <a href="#${next.b[2]}">${esc(next.b[1])}</a> (${Number(next.b[0].slice(0,2))}월 ${Number(next.b[0].slice(3))}일, D-${next.days}) · <a href="#birthday">생일 달력</a></div>`;
+}
+function hydrate(){ hydrateVotes(); hydrateOtd(); hydrateRank(); }
+
+function showPage(slug){
+  const p = pages.get(slug);
+  if (!p){ view.innerHTML = `<div class="article"><div class="a-head"><h1>문서를 찾을 수 없어요</h1></div><p class="empty">${loaded ? "이 문서는 없거나 삭제됐어요." : "문서를 불러오는 중이에요."} <a href="#main">대문으로</a></p></div>`; return; }
+  const r = render(p.body, p.title);
+  const talkN = talkAll.filter(t => t.slug === slug).length;
+  view.innerHTML = `<article class="article">${headBar(slug, p.title, "")}
+    <div class="meta">최근 수정: ${fmt(p.updatedAt)} · <span id="pgWho">${who(p)}</span>${talkN ? ` · <a href="#talk-${slug}">토론 ${talkN}건 진행 중</a>` : ""}</div>${(() => { if (!adPick.has(slug)) adPick.set(slug, pickAds(2)); const [a1, a2] = adPick.get(slug).filter(a => !adClosed.has(a.id)).concat([null, null]); return (slug === "main" ? bdayBanner() : "") + adHTML(a1) + r.html; })()}</article>`;
+  document.title = p.title + " - 총집합 위키";
+  subVotes(); hydrate(); fillSides(slug);
+  if (p.by && !profs[p.by]) resolveIds([p.by]).then(() => { const el = $("#pgWho"); if (el) el.innerHTML = who(p); });
+}
+
+function showEdit(slug, presetTitle){
+  if (!canWrite){ setStatus("이 화면에서는 편집 권한이 없어요. 위키 주인에게 편집자로 초대해 달라고 하세요.", true); }
+  const p = slug ? pages.get(slug) : null;
+  const isNew = !p;
+  const sl = slug || newSlug();
+  edState = {slug: sl, rev: p ? (p.rev || 0) : 0, isNew};
+  const nm = getName();
+  view.innerHTML = `<div class="article">
+    ${isNew ? `<div class="a-head"><h1>새 문서 만들기</h1></div>` : headBar(sl, p.title, "edit")}
+    ${isNew ? `<div class="row" style="margin:0 0 10px"><input type="text" id="edTitle" placeholder="문서 제목 (예: 김성태의 파전 사건)" value="${esc(presetTitle||"")}"></div>` : ""}
+    <div class="ed-tabs"><button class="btn primary" id="tabSrc" type="button">편집</button><button class="btn" id="tabPrev" type="button">미리보기</button><label class="btn" id="picBtn" ${assets ? "" : "hidden"}>사진 올리기<input type="file" id="picIn" accept="image/*" hidden></label></div>
+    <textarea class="src" id="edSrc" spellcheck="false" aria-label="문서 내용">${esc(p ? p.body : (presetTitle ? "== 개요 ==\n" + presetTitle + "에 대한 문서.\n\n[[분류:사건사고]]" : "== 개요 ==\n"))}</textarea>
+    <div id="edPrev" class="wb" hidden></div>
+    <div class="row">
+      <span class="meta" style="margin:0">편집자: <b>${esc(myName || "내 계정")}</b> (계정 이름으로 자동 기록)</span>
+      <input type="text" id="edSum" placeholder="편집 요약 (예: 식탐 부분 반박 추가)">
+      <button class="btn primary" id="edSave" type="button">저장</button>
+      <a class="btn" href="#${isNew ? "main" : sl}">취소</a>
+    </div>
+    <div id="edMsg"></div>
+    <div class="help">문법: <code>== 제목 ==</code> 문단 · <code>=== 소제목 ===</code> · <code>* 목록</code> · <code>'''굵게'''</code> · <code>~~취소선~~</code> · <code>[[문서명]]</code> 링크 · <code>[* 각주]</code> · <code>&gt; 인용</code> · <code>{{{#red 빨간 글씨}}}</code> · <code>{{{+1 큰 글씨}}}</code> · <code>@항목: 값</code> 정보상자 · <code>||칸||칸||</code> 표 · <code>[[분류:멤버]]</code> 분류 · <code>[[이미지:주소|설명]]</code> 사진(‘사진 올리기’ 버튼이 자동으로 넣어 줘요)</div>
+  </div>`;
+  const src = $("#edSrc"), prev = $("#edPrev");
+  $("#tabSrc").onclick = () => { src.hidden = false; prev.hidden = true; $("#tabSrc").classList.add("primary"); $("#tabPrev").classList.remove("primary"); };
+  $("#tabPrev").onclick = () => { const t = isNew ? ($("#edTitle").value || "새 문서") : p.title; prev.innerHTML = render(src.value, t).html; src.hidden = true; prev.hidden = false; $("#tabPrev").classList.add("primary"); $("#tabSrc").classList.remove("primary"); };
+  $("#edSave").onclick = () => save(false);
+  const picIn = $("#picIn");
+  if (picIn) picIn.onchange = async () => {
+    const f = picIn.files[0]; if (!f) return;
+    const lbl = $("#picBtn"); const msg = $("#edMsg");
+    if (f.size > 20 * 1024 * 1024){ msg.innerHTML = `<div class="conflict">사진이 너무 커요. 20MB 이하로 올려 주세요.</div>`; return; }
+    lbl.firstChild.textContent = "올리는 중…";
+    try {
+      const r = await assets.upload(f);
+      const tag = `[[이미지:${r.url}|사진 설명]]`;
+      const pos = src.selectionStart ?? src.value.length;
+      src.value = src.value.slice(0, pos) + "\n" + tag + "\n" + src.value.slice(pos);
+      msg.innerHTML = `<div class="meta">사진을 올렸어요. 본문에 들어간 '사진 설명'을 원하는 문구로 바꿔 주세요. 정보상자에는 <code>@사진: ${esc(tag)}</code> 형태로 쓸 수 있어요.</div>`;
+    } catch (e){
+      msg.innerHTML = `<div class="conflict">사진을 올리지 못했어요. 편집자 권한이 있는지 확인해 주세요.</div>`;
+    }
+    lbl.firstChild.textContent = "사진 올리기"; picIn.value = "";
+  };
+}
+
+async function save(force){
+  const msg = $("#edMsg");
+  if (!db){ msg.innerHTML = `<div class="conflict">저장소에 연결되지 않았어요. 로그인 상태를 확인해 주세요.</div>`; return; }
+  const who = myName || "";
+  const body = $("#edSrc").value;
+  const {slug, isNew} = edState;
+  let title = isNew ? $("#edTitle").value.trim() : pages.get(slug).title;
+  if (!title){ msg.innerHTML = `<div class="conflict">문서 제목을 적어 주세요.</div>`; return; }
+  if (isNew && slugFor(title)){ msg.innerHTML = `<div class="conflict">‘${esc(title)}’ 문서가 이미 있어요. <a href="#edit-${slugFor(title)}">그 문서 편집하기</a></div>`; return; }
+  const btn = $("#edSave"); btn.disabled = true; btn.textContent = "저장 중…";
+  try {
+    const ref = db.doc("pages/" + slug);
+    if (!isNew && !force){
+      const cur = await ref.get();
+      const curRev = cur.exists ? (cur.data().rev || 0) : 0;
+      if (curRev !== edState.rev){
+        msg.innerHTML = `<div class="conflict">편집하는 사이에 다른 사람이 이 문서를 고쳤어요. 이대로 저장하면 그 사람이 쓴 내용이 사라져요.<br><button class="btn primary" id="mergeLatest" type="button">최신본 불러와서 다시 넣기</button> <button class="btn" id="forceSave" type="button">덮어쓰기 (비추천)</button></div><div id="draftBox"></div>`;
+        $("#mergeLatest").onclick = () => {
+          const mine = $("#edSrc").value, latest = cur.data();
+          edState.rev = latest.rev || 0;
+          $("#edSrc").value = latest.body;
+          $("#draftBox").innerHTML = `<p class="meta">최신본을 불러왔어요. 아래는 방금 내가 쓴 글이에요. 필요한 부분을 복사해서 위에 넣고 저장하세요.</p><textarea class="src" style="min-height:160px" readonly aria-label="내가 쓴 글">${esc(mine)}</textarea>`;
+          msg.querySelector(".conflict").remove();
+        };
+        $("#forceSave").onclick = () => save(true);
+        btn.disabled = false; btn.textContent = "저장"; return;
+      }
+    }
+    const now = Date.now();
+    const rev = (pages.get(slug)?.rev || 0) + 1;
+    const data = {title, body, updatedAt: now, by: myId || null, byName: who, rev, cats: catsOf({body})};
+    const diff = diffSummary(isNew ? null : (pages.get(slug)?.body ?? ""), body);
+    await ref.set(data);
+    await db.collection("revs").add({slug, title, body, at: now, by: myId || null, byName: who, rev, diff, summary: $("#edSum").value.trim() || (isNew ? "새 문서" : "")});
+    try { await db.collection("edits").add({slug, title, at: now, by: myId || null, byName: who}); } catch {}
+    pages.set(slug, data); rebuildIdx();
+    location.hash = slug;
+  } catch (e){
+    const code = e && e.code;
+    msg.innerHTML = `<div class="conflict">${code === "invalid_argument" ? "편집 권한이 없어서 저장하지 못했어요. 위키 주인에게 편집자로 초대해 달라고 하세요." : code === "quota_exceeded" ? "저장 공간이 가득 찼어요. 위키 주인에게 알려 주세요." : "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요."}</div>`;
+    if (code === "invalid_argument") canWrite = false;
+    btn.disabled = false; btn.textContent = "저장";
+  }
+}
+
+async function showHist(slug){
+  const p = pages.get(slug);
+  view.innerHTML = `<div class="article">${headBar(slug, p ? p.title : "역사", "hist")}<p class="empty">역사를 불러오는 중…</p></div>`;
+  if (!db) return;
+  try {
+    const snap = await db.collection("revs").where("slug","==",slug).get();
+    const revs = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => b.at - a.at);
+    await resolveIds(revs.map(r => r.by));
+    const box = view.querySelector(".article");
+    box.querySelector(".empty").remove();
+    const dOf = (r, i) => r.diff || (revs[i + 1] ? diffSummary(revs[i + 1].body, r.body) : "처음 기록된 판");
+    box.insertAdjacentHTML("beforeend", revs.length ? `<ul class="list">${revs.map((r, i) => `<li><span class="when">${fmt(r.at)}</span><b>r${r.rev}</b><span class="who">${who(r)}</span><span class="sum">${esc(r.summary || "")}<br><small class="c-gray">${esc(dOf(r, i))}</small></span><span style="margin-left:auto;display:flex;gap:6px"><a class="btn" href="javascript:void 0" data-viewrev="${r.id}">보기</a><a class="btn" href="javascript:void 0" data-revert="${r.id}">이 판으로 되돌리기</a></span></li>`).join("")}</ul><div id="revView"></div>` : `<p class="empty">아직 편집 역사가 없어요.</p>`);
+    box.onclick = async ev => {
+      const v = ev.target.closest("[data-viewrev]"), rv = ev.target.closest("[data-revert]");
+      if (v){ const r = revs.find(x => x.id === v.dataset.viewrev); $("#revView").innerHTML = `<h3 style="margin-top:20px">r${r.rev} (${fmt(r.at)}) 판</h3>` + render(r.body, r.title).html; }
+      if (rv){
+        const r = revs.find(x => x.id === rv.dataset.revert);
+        edState = {slug, rev: pages.get(slug)?.rev || 0, isNew: false};
+        showEdit(slug); $("#edSrc").value = r.body; $("#edSum").value = `r${r.rev} 판으로 되돌림`;
+        setStatus(`r${r.rev} 판 내용을 불러왔어요. 확인하고 저장하면 되돌려져요.`);
+      }
+    };
+  } catch { view.querySelector(".empty").textContent = "역사를 불러오지 못했어요."; }
+}
+
+function showTalk(slug){
+  const p = pages.get(slug);
+  const msgs = talkAll.filter(t => t.slug === slug).sort((a,b) => a.at - b.at);
+  const nm = getName();
+  view.innerHTML = `<div class="article">${headBar(slug, p ? p.title : "토론", "talk")}
+    <p class="meta">문서 내용에 이견이 있으면 여기서 토론하세요. 합의가 되면 편집에 반영합니다.</p>
+    <div id="talkList">${msgs.length ? msgs.map(m => `<div class="talk-msg"><div class="h">${who(m)} · ${fmt(m.at)}</div><div class="t">${esc(m.text)}</div></div>`).join("") : `<p class="empty">아직 토론이 없어요. 첫 의견을 남겨 보세요.</p>`}</div>
+    <textarea class="src" id="tkText" style="min-height:90px" placeholder="의견을 적어 주세요" aria-label="토론 의견"></textarea>
+    <div class="row"><span class="meta" style="margin:0">작성자: <b>${esc(myName || "내 계정")}</b></span><button class="btn primary" id="tkSend" type="button">의견 남기기</button></div><div id="tkMsg"></div></div>`;
+  resolveIds(msgs.map(m => m.by)).then(() => { const tl = $("#talkList"); if (tl && msgs.length) tl.innerHTML = msgs.map(m => `<div class="talk-msg"><div class="h">${who(m)} · ${fmt(m.at)}</div><div class="t">${esc(m.text)}</div></div>`).join(""); });
+  $("#tkSend").onclick = async () => {
+    const text = $("#tkText").value.trim(), who = myName || "";
+    if (!text){ $("#tkMsg").innerHTML = `<div class="conflict">내용을 적어 주세요.</div>`; return; }
+    try { await db.collection("talk").add({slug, text, at: Date.now(), by: myId || null, byName: who}); $("#tkText").value = ""; }
+    catch { $("#tkMsg").innerHTML = `<div class="conflict">의견을 저장하지 못했어요. 편집 권한이 있는지 확인해 주세요.</div>`; }
+  };
+}
+
+async function showRecent(){
+  view.innerHTML = `<div class="article"><div class="a-head"><h1>최근 변경</h1></div><p class="empty">불러오는 중…</p></div>`;
+  if (!db) return;
+  try {
+    // 계정 사용자가 직접 한 편집만 보여 준다 (클로콩 일괄 작업은 by가 비어 있어 제외)
+    let all;
+    try { all = (await db.collection("revs").where("by", "!=", null).orderBy("at","desc").limit(60).get()).docs.map(d => d.data()); }
+    catch { all = (await db.collection("revs").orderBy("at","desc").limit(60).get()).docs.map(d => d.data()).filter(r => r.by); }
+    all = all.filter(r => r.by);
+    const box = view.querySelector(".article"); box.querySelector(".empty").remove();
+    const rows = all.slice(0, 60);
+    await resolveIds(rows.map(r => r.by));
+    const dOf = (r, i) => { if (r.diff) return r.diff; const prev = all.slice(i + 1).find(x => x.slug === r.slug); return prev ? diffSummary(prev.body, r.body) : ""; };
+    box.insertAdjacentHTML("beforeend", `<p class="meta">동기들이 각자 계정으로 직접 고친 기록만 보여요(클로콩 일괄 작업은 제외, 각 문서의 '역사'에는 모두 남아요). 회색 글씨는 이전 판과 비교한 자동 수정 요약이에요.</p>`);
+    box.insertAdjacentHTML("beforeend", rows.length ? `<ul class="list">${rows.map((r, i) => { const d = dOf(r, i); return `<li><span class="when">${fmt(r.at)}</span><a href="#${r.slug}">${esc(r.title)}</a><span class="who">${who(r)}</span><span class="sum">${esc(r.summary || "")}${d ? `<br><small class="c-gray">${esc(d)}</small>` : ""}</span></li>`; }).join("")}</ul>` : `<p class="empty">아직 변경 기록이 없어요.</p>`);
+  } catch (e) {
+    const box = view.querySelector(".article"); const em = box?.querySelector(".empty");
+    const msg = "최근 변경을 불러오지 못했어요. 새로고침해 주세요." + (e?.code ? ` (${e.code})` : "");
+    if (em) em.textContent = msg; else box?.insertAdjacentHTML("beforeend", `<p class="empty">${esc(msg)}</p>`);
+  }
+}
+
+function showAll(filterCat){
+  const arr = [...pages.entries()].sort((a,b) => a[1].title.localeCompare(b[1].title, "ko"));
+  const cats = {};
+  for (const [s,p] of arr) for (const c of (p.cats || catsOf(p))) (cats[c] = cats[c] || []).push([s,p]);
+  const sec = filterCat ? [[filterCat, cats[filterCat] || []]] : Object.entries(cats).sort((a,b) => a[0].localeCompare(b[0],"ko"));
+  view.innerHTML = `<div class="article"><div class="a-head"><h1>${filterCat ? "분류: " + esc(filterCat) : "모든 문서"}</h1></div>
+    <p class="meta">문서 ${arr.length}개</p>
+    ${sec.map(([c, list]) => `<h3>${esc(c)} <small class="c-gray">(${list.length})</small></h3><ul>${list.map(([s,p]) => `<li><a href="#${s}">${esc(p.title)}</a></li>`).join("")}</ul>`).join("")}
+    ${filterCat ? `<p><a href="#all">모든 분류 보기</a></p>` : ""}</div>`;
+}
+
+function showSearch(q){
+  const t = q.trim(); if (!t) return;
+  const exact = slugFor(t);
+  const hits = [...pages.entries()].filter(([,p]) => p.title.includes(t) || String(p.body).includes(t));
+  view.innerHTML = `<div class="article"><div class="a-head"><h1>‘${esc(t)}’ 검색 결과</h1></div>
+    ${exact ? `<p><a href="#${exact}"><b>${esc(t)}</b> 문서로 바로 가기</a></p>` : `<p>‘${esc(t)}’ 문서가 없어요. <a href="javascript:void 0" data-create="${esc(t)}">새로 만들기</a></p>`}
+    <ul class="list">${hits.map(([s,p]) => { const i = String(p.body).indexOf(t); const snip = i >= 0 ? String(p.body).slice(Math.max(0,i-40), i+60).replace(/\n/g," ") : ""; return `<li><a href="#${s}">${esc(p.title)}</a><span class="sum">${esc(snip)}</span></li>`; }).join("") || `<li class="empty">본문에서 찾은 결과가 없어요.</li>`}</ul></div>`;
+}
+
+/* ---------- routing ---------- */
+let pendingCreate = null;
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1)) || "main";
+  setStatus(loaded ? "" : statusEl.textContent);
+  window.scrollTo(0,0);
+  if (h === "admin") return showAdmin();
+  if (h === "recent") return showRecent();
+  if (h === "all") return showAll();
+  if (h === "new"){ const t = pendingCreate; pendingCreate = null; return showEdit(null, t); }
+  if (h === "random"){ const k = [...pages.keys()]; if (k.length){ location.replace("#" + k[Math.floor(Math.random()*k.length)]); } return; }
+  let m;
+  if ((m = h.match(/^edit-(.+)$/))) return showEdit(m[1]);
+  if ((m = h.match(/^hist-(.+)$/))) return showHist(m[1]);
+  if ((m = h.match(/^talk-(.+)$/))) return showTalk(m[1]);
+  showPage(h);
+}
+/* in-page back: own history stack, falls back to the logical parent */
+const navStack = [];
+let curHash = location.hash.slice(1) || "main", goingBack = false;
+function parentOf(h){
+  const m = h.match(/^(edit|hist|talk)-(.+)$/);
+  if (m) return m[2];
+  if (h === "main") return null;
+  return "main";
+}
+function updBack(){ $("#backBtn").hidden = !(navStack.length || parentOf(curHash)); }
+window.addEventListener("hashchange", () => {
+  const h = location.hash.slice(1) || "main";
+  if (!goingBack && h !== curHash && h !== "random" && !/^(edit-|new$)/.test(curHash)){ navStack.push(curHash); if (navStack.length > 50) navStack.shift(); }
+  goingBack = false; curHash = h; updBack(); route();
+});
+$("#backBtn").addEventListener("click", () => {
+  let target = navStack.pop();
+  while (target === curHash && navStack.length) target = navStack.pop();
+  if (!target) target = parentOf(curHash) || "main";
+  goingBack = true; location.hash = target;
+});
+updBack();
+{ const tt = $("#toTop");
+  const upd = () => tt.classList.toggle("show", (window.scrollY || document.documentElement.scrollTop) > 400);
+  window.addEventListener("scroll", upd, {passive:true}); upd();
+  tt.addEventListener("click", () => window.scrollTo({top:0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})); }
+{ const lb = $("#lb"), li = $("#lbImg"), lz = $("#lbZoom");
+  const setFull = f => { lb.classList.toggle("full", f); lz.textContent = f ? "화면에 맞추기" : "원래 크기"; };
+  const close = () => { lb.hidden = true; document.body.style.overflow = ""; };
+  document.addEventListener("click", ev => {
+    const im = ev.target.closest(".pic img");
+    if (!im || ev.target.closest(".lb")) return;
+    li.src = im.src; li.alt = im.alt; setFull(false); lb.hidden = false; document.body.style.overflow = "hidden"; lb.scrollTo(0,0);
+  });
+  li.addEventListener("click", ev => { ev.stopPropagation(); setFull(!lb.classList.contains("full")); });
+  lz.addEventListener("click", ev => { ev.stopPropagation(); setFull(!lb.classList.contains("full")); });
+  $("#lbClose").addEventListener("click", ev => { ev.stopPropagation(); close(); });
+  lb.addEventListener("click", ev => { if (ev.target === lb) close(); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !lb.hidden) close(); });
+  window.addEventListener("hashchange", close); }
+document.addEventListener("click", ev => {
+  const c = ev.target.closest("[data-create]");
+  if (c){ ev.preventDefault(); pendingCreate = c.dataset.create; if (location.hash === "#new") route(); else location.hash = "new"; return; }
+  const f = ev.target.closest("[data-fn]");
+  if (f){ ev.preventDefault(); const inNote = f.closest(".notes"); const n = f.dataset.fn; const el = inNote ? view.querySelectorAll(`.fn a[data-fn="${n}"]`)[0] : document.getElementById("fn-" + n); if (el) el.scrollIntoView({block:"center"}); return; }
+  const g = ev.target.closest("[data-goto]");
+  if (g){ ev.preventDefault(); const el = document.getElementById(g.dataset.goto); if (el){ el.closest(".sec")?.classList.remove("fold"); el.scrollIntoView({block:"start"}); window.scrollBy(0,-70); } return; }
+  const cat = ev.target.closest("[data-cat]");
+  if (cat){ ev.preventDefault(); showAll(cat.dataset.cat); return; }
+  const hd = ev.target.closest(".wb h2, .wb h3");
+  if (hd && !ev.target.closest("a")){ hd.parentElement.classList.toggle("fold"); }
+});
+$("#searchForm").addEventListener("submit", ev => { ev.preventDefault(); const q = $("#q").value; const s = slugFor(q.trim()); if (s) location.hash = s; else showSearch(q); });
+
+/* ---------- Admin Invite UI ---------- */
+async function showAdmin(){
+  if (!isOwner){
+    view.innerHTML = `<div class="article"><div class="a-head"><h1>멤버 관리</h1></div><p class="empty">방장(관리자)만 접근할 수 있는 화면이에요. <a href="#main">대문으로</a></p></div>`;
+    return;
+  }
+  view.innerHTML = `<div class="article">
+    <div class="a-head"><h1>멤버 관리 (초대)</h1><div class="tools"><a href="#main">대문으로</a></div></div>
+    <p class="meta">여기에 등록된 구글 이메일만 위키에 로그인해서 열람·수정할 수 있어요. 미초대 계정은 서버(RLS)에서 자동 차단됩니다.</p>
+    <form class="adm-form" id="admForm">
+      <input type="email" id="admEmail" placeholder="구글 이메일 (예: friend@gmail.com)" required>
+      <input type="text" id="admName" placeholder="표시 이름 (예: 김성태)" required>
+      <input type="color" id="admColor" value="#1c2740" title="편집자 색상" style="height:36px;padding:2px">
+      <select id="admRole"><option value="editor">편집자 (editor)</option><option value="owner">방장 (owner)</option></select>
+      <select id="admLegacy"><option value="">기존 클로드 기록 연결 (선택)</option>${Object.entries(accounts).map(([uid, a]) => `<option value="${esc(uid)}">${esc(a.name)} (${esc(uid.slice(0,10))}…)</option>`).join("")}</select>
+      <button class="btn primary" type="submit">초대 추가</button>
+    </form>
+    <div id="admMsg"></div>
+    <div class="tbl" style="margin-top:14px">
+      <table>
+        <tr><th>이름</th><th>구글 이메일</th><th>권한</th><th>기존 ID 연결</th><th>관리</th></tr>
+        ${allowedList.map(u => `<tr>
+          <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(u.color||"#1c2740")};margin-right:6px"></span><b>${esc(u.name)}</b></td>
+          <td>${esc(u.email)}</td>
+          <td><span class="adm-badge">${u.role === "owner" ? "방장" : "편집자"}</span></td>
+          <td><small class="c-gray">${esc(u.legacy_uid || "-")}</small></td>
+          <td>${u.email.toLowerCase() === myEmail.toLowerCase() ? `<span class="meta">본인</span>` : `<button class="btn" type="button" data-del-user="${esc(u.email)}">초대 취소</button>`}</td>
+        </tr>`).join("")}
+      </table>
+    </div>
+  </div>`;
+  $("#admForm").onsubmit = async ev => {
+    ev.preventDefault();
+    const email = $("#admEmail").value.trim().toLowerCase();
+    const name = $("#admName").value.trim();
+    const color = $("#admColor").value || "#1c2740";
+    const role = $("#admRole").value;
+    const legacy_uid = $("#admLegacy").value || null;
+    const msg = $("#admMsg");
+    if (!email || !name){ msg.innerHTML = `<div class="conflict">이메일과 이름을 입력해 주세요.</div>`; return; }
+    const {error} = await sb.from("allowed_users").upsert({email, name, color, role, legacy_uid});
+    if (error){ msg.innerHTML = `<div class="conflict">저장 실패: ${esc(error.message)}</div>`; return; }
+    await reloadAllowed();
+    showAdmin();
+    setStatus(`${name} (${email}) 님을 초대 명단에 추가했어요.`);
+  };
+  view.querySelectorAll("[data-del-user]").forEach(btn => {
+    btn.onclick = async () => {
+      const em = btn.dataset.delUser;
+      if (!confirm(`${em} 의 접근 권한을 취소할까요?`)) return;
+      const {error} = await sb.from("allowed_users").delete().eq("email", em);
+      if (error){ $("#admMsg").innerHTML = `<div class="conflict">삭제 실패: ${esc(error.message)}</div>`; return; }
+      await reloadAllowed();
+      showAdmin();
+      setStatus(`${em} 의 초대를 취소했어요.`);
+    };
+  });
+}
+
+/* ---------- Supabase Firestore-Compatible Adapter ---------- */
+function toDbRow(col, id, data){
+  if (col === "pages") return {slug: id, title: data.title, body: data.body || "", updated_at: data.updatedAt || Date.now(), by: data.by || null, by_name: data.byName || "", rev: data.rev || 1, cats: data.cats || []};
+  if (col === "revs") return {id, slug: data.slug, title: data.title, body: data.body || "", at: data.at || Date.now(), by: data.by || null, by_name: data.byName || "", rev: data.rev || 1, diff: data.diff || "", summary: data.summary || ""};
+  if (col === "edits") return {id, slug: data.slug, title: data.title, at: data.at || Date.now(), by: data.by || null, by_name: data.byName || ""};
+  if (col === "talk") return {id, slug: data.slug, text: data.text || "", at: data.at || Date.now(), by: data.by || null, by_name: data.byName || ""};
+  if (col === "votes") return {id, award: data.award, choice: data.choice, by: data.by, at: data.at || Date.now()};
+  if (col === "accounts") return {id, name: data.name, at: data.at || Date.now()};
+  if (col === "stats") return {id, data};
+  return {id, ...data};
+}
+function fromDbRow(col, r){
+  if (!r) return null;
+  if (col === "pages") return {id: r.slug, data: {title: r.title, body: r.body, updatedAt: Number(r.updated_at || 0), by: r.by, byName: r.by_name, rev: r.rev, cats: r.cats || []}};
+  if (col === "revs") return {id: r.id, data: {slug: r.slug, title: r.title, body: r.body, at: Number(r.at || 0), by: r.by, byName: r.by_name, rev: r.rev, diff: r.diff, summary: r.summary}};
+  if (col === "edits") return {id: r.id, data: {slug: r.slug, title: r.title, at: Number(r.at || 0), by: r.by, byName: r.by_name}};
+  if (col === "talk") return {id: r.id, data: {slug: r.slug, text: r.text, at: Number(r.at || 0), by: r.by, byName: r.by_name}};
+  if (col === "votes") return {id: r.id, data: {award: r.award, choice: r.choice, by: r.by, at: Number(r.at || 0)}};
+  if (col === "accounts") return {id: r.id, data: {name: r.name, at: Number(r.at || 0)}};
+  if (col === "stats") return {id: r.id, data: r.data || {}};
+  return {id: r.id, data: r};
+}
+function mapField(col, field){
+  if (field === "updatedAt") return "updated_at";
+  if (field === "byName") return "by_name";
+  return field;
+}
+function randId(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+function makeSnap(col, rows){
+  const docs = (rows || []).map(r => {
+    const f = fromDbRow(col, r);
+    return {id: f.id, data: () => f.data};
+  });
+  return {docs, metadata: {fromCache: false}};
+}
+function createSbDb(client){
+  function makeQuery(col, ops){
+    const run = async () => {
+      let q = client.from(col).select("*");
+      for (const op of ops){
+        if (op.t === "where"){
+          const f = mapField(col, op.f);
+          if (op.op === "==") q = op.v === null ? q.is(f, null) : q.eq(f, op.v);
+          else if (op.op === "!=") q = op.v === null ? q.not(f, "is", null) : q.neq(f, op.v);
+        } else if (op.t === "orderBy"){
+          q = q.order(mapField(col, op.f), {ascending: op.dir !== "desc"});
+        } else if (op.t === "limit"){
+          q = q.limit(op.n);
+        }
+      }
+      const {data, error} = await q;
+      if (error) throw error;
+      return makeSnap(col, data);
+    };
+    return {
+      where(f, op, v){ return makeQuery(col, [...ops, {t:"where", f, op, v}]); },
+      orderBy(f, dir){ return makeQuery(col, [...ops, {t:"orderBy", f, dir}]); },
+      limit(n){ return makeQuery(col, [...ops, {t:"limit", n}]); },
+      get: run,
+      async add(data){
+        const id = randId();
+        const row = toDbRow(col, id, data);
+        const {error} = await client.from(col).insert(row);
+        if (error) throw error;
+        return {id};
+      },
+      onSnapshot(cb, errCb){
+        let alive = true;
+        const load = () => run().then(s => { if (alive) cb(s); }).catch(e => { if (alive && errCb) errCb(e); });
+        load();
+        const ch = client.channel("rt-" + col + "-" + randId())
+          .on("postgres_changes", {event: "*", schema: "public", table: col}, () => load())
+          .subscribe();
+        return () => { alive = false; client.removeChannel(ch); };
+      }
+    };
+  }
+  return {
+    collection(col){ return makeQuery(col, []); },
+    doc(path){
+      const [col, id] = path.split("/");
+      const pk = col === "pages" ? "slug" : "id";
+      return {
+        async get(){
+          const {data, error} = await client.from(col).select("*").eq(pk, id).maybeSingle();
+          if (error) throw error;
+          if (!data) return {exists: false, data: () => undefined};
+          const f = fromDbRow(col, data);
+          return {exists: true, id: f.id, data: () => f.data};
+        },
+        async set(val){
+          const row = toDbRow(col, id, val);
+          const {error} = await client.from(col).upsert(row, {onConflict: pk});
+          if (error) throw error;
+        }
+      };
+    }
+  };
+}
+
+function createSbAssets(client){
+  return {
+    async upload(file){
+      const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `uploads/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+      const {error} = await client.storage.from(MEDIA_BUCKET).upload(path, file, {cacheControl: "31536000", upsert: false});
+      if (error) throw error;
+      const {data} = client.storage.from(MEDIA_BUCKET).getPublicUrl(path);
+      return {url: data.publicUrl};
+    }
+  };
+}
+
+async function reloadAllowed(){
+  const {data} = await sb.from("allowed_users").select("*").order("created_at", {ascending: true});
+  allowedList = data || [];
+  for (const u of allowedList){
+    const p = {name: u.name, color: u.color || "#1c2740"};
+    profs[u.email.toLowerCase()] = p;
+    if (u.legacy_uid) profs[u.legacy_uid] = p;
+  }
+}
+
+/* ---------- Auth Gate & Boot ---------- */
+function showGate(opts){
+  const gate = $("#authGate"), app = $("#appShell");
+  gate.hidden = false; app.hidden = true;
+  $("#authMsg").innerHTML = opts.msg || "";
+  $("#authMsg").className = "msg" + (opts.err ? " err" : "");
+  $("#authMsg").hidden = !opts.msg;
+  $("#googleLoginBtn").hidden = Boolean(opts.hideLogin);
+  $("#gateLogoutBtn").hidden = !opts.showLogout;
+}
+
+function showApp(){
+  $("#authGate").hidden = true;
+  $("#appShell").hidden = false;
+  const ctl = $("#userCtl");
+  if (ctl){
+    ctl.innerHTML = `<span class="user-pill"><span class="dot" style="background:${esc(myProfile?.color || "#d6a224")}"></span>${esc(myName)}</span>`
+      + (isOwner ? `<a class="user-btn" href="#admin">멤버 관리</a>` : "")
+      + `<button class="user-btn" type="button" id="logoutBtn">로그아웃</button>`;
+    $("#logoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  }
+}
+
+async function startWikiAfterAuth(session){
+  myEmail = (session.user?.email || "").toLowerCase();
+  const {data: allowed, error} = await sb.from("allowed_users").select("*").ilike("email", myEmail).maybeSingle();
+  if (error || !allowed){
+    showGate({
+      err: true,
+      hideLogin: true,
+      showLogout: true,
+      msg: `<b>접근 권한이 없어요.</b><br>로그인한 계정: <code>${esc(myEmail)}</code><br><br>이 위키는 초대한 멤버만 들어오고 수정할 수 있어요. 위키 방장(최장혁)에게 이 구글 이메일 등록을 요청해 주세요.`
+    });
+    return;
+  }
+  myProfile = allowed;
+  myName = allowed.name;
+  myId = allowed.legacy_uid || myEmail;
+  isOwner = allowed.role === "owner";
+  canWrite = true;
+
+  await reloadAllowed();
+  user = {
+    async profiles(ids){
+      const out = {};
+      for (const id of ids){
+        if (profs[id]) out[id] = profs[id];
+        else if (accounts[id]) out[id] = {name: accounts[id].name};
+      }
+      return out;
+    }
+  };
+  db = createSbDb(sb);
+  assets = createSbAssets(sb);
+  const pb = $("#picBtn"); if (pb) pb.hidden = false;
+
+  try { const o = await db.doc("stats/otd").get(); if (o.exists) OTD = o.data(); } catch {}
+  showApp();
+  route();
+
+  const timer = setTimeout(() => { if (!loaded) setStatus("문서를 아직 불러오지 못했어요. 연결이 느린 것 같아요.", true); }, 10000);
+  db.collection("pages").onSnapshot(snap => {
+    pages = new Map(snap.docs.map(d => [d.id, d.data()])); rebuildIdx();
+    loaded = true; clearTimeout(timer); setStatus("");
+    const h = location.hash.slice(1);
+    if (!/^(edit-|new|hist-|recent|admin)/.test(h)) route();
+  }, () => { clearTimeout(timer); setStatus("문서를 불러오지 못했어요. 페이지를 다시 열어 주세요.", true); });
+
+  db.collection("accounts").onSnapshot(snap => {
+    accounts = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+    for (const [uid, a] of Object.entries(accounts)){
+      if (!profs[uid]) profs[uid] = {name: a.name};
+    }
+    const h = location.hash.slice(1);
+    if (h === "recent" || h.startsWith("hist-")) route();
+  }, () => {});
+
+  db.collection("talk").onSnapshot(snap => {
+    talkAll = snap.docs.map(d => d.data());
+    const h = location.hash.slice(1);
+    if (h.startsWith("talk-")) { const t = $("#tkText")?.value; route(); if (t && $("#tkText")) $("#tkText").value = t; }
+  }, () => {});
+}
+
+async function boot(){
+  if (!CFG_READY){
+    showGate({
+      err: true,
+      hideLogin: true,
+      msg: `<b>Supabase 설정이 아직 연결되지 않았어요.</b><br><code>index.html</code> 상단의 <code>WIKI_CONFIG</code>에 Supabase URL과 Anon Key를 입력해 주세요. (자세한 방법은 <code>SETUP.md</code> 참고)`
+    });
+    return;
+  }
+  if (!window.supabase?.createClient){
+    showGate({err: true, hideLogin: true, msg: "Supabase SDK를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요."});
+    return;
+  }
+  sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+  $("#googleLoginBtn").onclick = async () => {
+    const btn = $("#googleLoginBtn"); btn.disabled = true; btn.textContent = "Google 로그인 이동 중…";
+    const {error} = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: {redirectTo: location.origin + location.pathname}
+    });
+    if (error){
+      btn.disabled = false; btn.textContent = "Google 계정으로 로그인";
+      showGate({err: true, msg: "로그인을 시작하지 못했어요: " + esc(error.message)});
+    }
+  };
+  $("#gateLogoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  const {data: {session}} = await sb.auth.getSession();
+  if (session){
+    await startWikiAfterAuth(session);
+  } else {
+    showGate({msg: "초대된 멤버만 입장하고 문서를 수정할 수 있어요.<br>초대받은 <b>Google 계정</b>으로 로그인해 주세요."});
+  }
+}
+boot();
+
+})();
+</script>
+</body>
+</html>
